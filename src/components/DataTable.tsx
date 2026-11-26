@@ -96,7 +96,7 @@ const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, 
     <tr key={item.id || item.Id} className="hover:bg-indigo-50/30 dark:hover:bg-slate-700/30 transition-colors group text-slate-600 dark:text-slate-300">
       {detailColumns && (
         <td className="px-4 py-3 whitespace-nowrap overflow-hidden text-ellipsis w-10">
-          <button onClick={(e) => { e.stopPropagation(); }} className="p-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-lg hover:bg-indigo-600 hover:text-white transition-all shadow-sm hover:shadow-indigo-200 dark:hover:shadow-none">
+          <button onClick={(e) => { e.stopPropagation(); }} className="p-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-lg hover:bg-indigo-600 hover:text-white transition-all shadow-sm hover:shadow-indigo-200 dark:hover:shadow-none cursor-pointer">
             <Eye size={12} />
           </button>
         </td>
@@ -119,7 +119,7 @@ const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, 
             {onEdit && (
               <button
                 onClick={(e) => { e.stopPropagation(); onEdit(item); }}
-                className="p-1.5 text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                className="p-1.5 text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
                 title="Düzenle"
                 aria-label="Düzenle"
               >
@@ -129,7 +129,7 @@ const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, 
             {onDelete && (
               <button
                 onClick={(e) => { e.stopPropagation(); onDelete(item); }}
-                className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
                 title="Sil"
                 aria-label="Sil"
               >
@@ -619,7 +619,7 @@ const DataTable: React.FC<DataTableProps> = ({
             )}
           </div>
           <div className="flex items-center gap-2">
-            {(editMode !== 'none' && onSave) && (
+            {(editMode !== 'none' && (onSave || onAdd)) && (
               <Button onClick={handleCreateClick} size="sm" className="gap-2">
                 <Plus size={14} /> {addButtonLabel}
               </Button>
@@ -724,7 +724,7 @@ const DataTable: React.FC<DataTableProps> = ({
                         {isGroupable && (
                           <button
                             onClick={() => handleToggleGroupColumn(col.key)}
-                            className={`p-1.5 rounded-md transition-all shrink-0 ${isGrouped ? 'bg-indigo-600 text-white' : 'text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700'}`}
+                            className={`p-1.5 rounded-md transition-all shrink-0 cursor-pointer ${isGrouped ? 'bg-indigo-600 text-white' : 'text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700'}`}
                             title="Grupla"
                           >
                             <Layers size={10} />
@@ -733,7 +733,7 @@ const DataTable: React.FC<DataTableProps> = ({
                         {isFilterable && (
                           <button
                             onClick={() => setActiveFilterPopup(activeFilterPopup === col.key ? null : col.key)}
-                            className={`p-1.5 rounded-md transition-all shrink-0 ${dt.columnFilters[col.key] ? 'bg-indigo-600 text-white' : 'text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700'}`}
+                            className={`p-1.5 rounded-md transition-all shrink-0 cursor-pointer ${dt.columnFilters[col.key] ? 'bg-indigo-600 text-white' : 'text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-700'}`}
                           >
                             <Filter size={10} />
                           </button>

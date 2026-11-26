@@ -21,8 +21,7 @@ React + Tailwind CSS için gelişmiş, özellik zengin DataTable bileşeni. Sır
 ## Kurulum
 
 ```bash
-npm i portal-datatable lucide-react clsx tailwind-merge
-```
+```npm i portal-datatable@1.1.0-stage.2
 
 > **Peer Dependencies** (projenizde zaten olmalı):
 > - `react` >= 18

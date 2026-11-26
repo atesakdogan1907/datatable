@@ -39,7 +39,7 @@ const FilterPopup: React.FC<FilterPopupProps> = ({
         </span>
         <button
           onClick={onClose}
-          className="text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 hover:bg-slate-200/50 dark:hover:bg-slate-700 rounded-md"
+          className="text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1 hover:bg-slate-200/50 dark:hover:bg-slate-700 rounded-md cursor-pointer"
         >
           <X size={14} />
         </button>
@@ -102,13 +102,13 @@ const FilterPopup: React.FC<FilterPopupProps> = ({
               setLocalVal('')
               onApply(localOp, '')
             }}
-            className="flex-1 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all"
+            className="flex-1 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all cursor-pointer"
           >
             TEMİZLE
           </button>
           <button
             onClick={() => onApply(localOp, localVal.toString())}
-            className="flex-1 py-2 text-[10px] font-bold bg-indigo-600 hover:bg-indigo-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-md shadow-indigo-100 dark:shadow-none"
+            className="flex-1 py-2 text-[10px] font-bold bg-indigo-600 hover:bg-indigo-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-md shadow-indigo-100 dark:shadow-none cursor-pointer"
           >
             <Check size={12} /> UYGULA
           </button>
