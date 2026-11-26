@@ -1,5 +1,5 @@
 {
-  "name": "datatable",
+  "name": "portal-datatable",
   "version": "1.0.0",
   "description": "Advanced DataTable component with sorting, filtering, grouping, pagination and Excel export",
   "type": "module",
@@ -53,6 +53,14 @@
     "pagination",
     "excel-export"
   ],
-  "author": "",
-  "license": "MIT"
+  "author": "atesakdogan1907",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/atesakdogan1907/datatable.git"
+  },
+  "bugs": {
+    "url": "https://github.com/atesakdogan1907/datatable/issues"
+  },
+  "homepage": "https://github.com/atesakdogan1907/datatable#readme"
 }
