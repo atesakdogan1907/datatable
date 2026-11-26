@@ -119,7 +119,7 @@ const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, 
             {onEdit && (
               <button
                 onClick={(e) => { e.stopPropagation(); onEdit(item); }}
-                className="p-1.5 text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
                 title="Düzenle"
                 aria-label="Düzenle"
               >

@@ -42,7 +42,7 @@ export function Select({
         id={selectId}
         className={cn(
           'w-full px-3 py-2 bg-white dark:bg-slate-900 border rounded-lg text-sm text-slate-900 dark:text-white',
-          'focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500',
+          'focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           'transition-colors duration-150 appearance-none',
           'bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2364748b%27 stroke-width=%272%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")] bg-[right_0.75rem_center] bg-no-repeat pr-10',

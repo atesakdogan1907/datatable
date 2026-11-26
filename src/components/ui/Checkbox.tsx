@@ -32,8 +32,8 @@ export function Checkbox({
             className={cn(
               'peer h-5 w-5 cursor-pointer appearance-none rounded border-slate-300 dark:border-slate-600',
               'bg-white dark:bg-slate-800',
-              'checked:bg-primary-600 checked:border-primary-600',
-              'focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:ring-offset-2 dark:focus:ring-offset-slate-900',
+              'checked:bg-blue-600 checked:border-blue-600',
+              'focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:ring-offset-2 dark:focus:ring-offset-slate-900',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               'transition-colors duration-150',
               className
