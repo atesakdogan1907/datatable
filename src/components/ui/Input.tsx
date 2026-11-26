@@ -1,0 +1,61 @@
+import React from 'react'
+import { cn } from '../../lib/utils'
+
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string
+  error?: string
+  helpText?: string
+  required?: boolean
+}
+
+export function Input({ 
+  className, 
+  label, 
+  error, 
+  helpText, 
+  required = false,
+  id,
+  ...props 
+}: InputProps) {
+  const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
+
+  return (
+    <div className="w-full">
+      {label && (
+        <label 
+          htmlFor={inputId} 
+          className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+        >
+          {label} {required && <span className="text-red-500" aria-hidden="true">*</span>}
+        </label>
+      )}
+      <input
+        id={inputId}
+        className={cn(
+          'w-full px-3 py-2 bg-white dark:bg-slate-900 border rounded-lg text-sm text-slate-900 dark:text-white',
+          'placeholder:text-slate-400 dark:placeholder:text-slate-500',
+          'focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500',
+          'disabled:opacity-50 disabled:cursor-not-allowed',
+          'transition-colors duration-150',
+          error 
+            ? 'border-red-500 focus:ring-red-500/20 focus:border-red-500' 
+            : 'border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500',
+          className
+        )}
+        aria-invalid={error ? 'true' : 'false'}
+        aria-describedby={error ? `${inputId}-error` : helpText ? `${inputId}-help` : undefined}
+        {...props}
+      />
+      {error && (
+        <p id={`${inputId}-error`} className="mt-1.5 text-sm text-red-500" role="alert">
+          {error}
+        </p>
+      )}
+      {helpText && !error && (
+        <p id={`${inputId}-help`} className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+          {helpText}
+        </p>
+      )}
+    </div>
+  )
+}

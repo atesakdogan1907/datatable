@@ -1,6 +1,6 @@
 # portal-datatable
 
-React + Tailwind CSS için gelişmiş, özellik zengin DataTable bileşeni. Sıralama, filtreleme, gruplama, sayfalama ve Excel export özellikleriyle gelir.
+React + Tailwind CSS için gelişmiş, özellik zengin DataTable bileşeni. Sıralama, filtreleme, gruplama, sayfalama, Excel export ve **built-in modal form** özellikleriyle gelir.
 
 ## Özellikler
 
@@ -14,6 +14,9 @@ React + Tailwind CSS için gelişmiş, özellik zengin DataTable bileşeni. Sır
 - 🎨 **Tam Tailwind** - Dark mode, responsive, özelleştirilebilir stiller
 - ⌨️ **TypeScript** - Tam tip desteği
 - 📦 **Tree-shaking** - Sadece kullanılanları bundle'a dahil eder
+- 🪟 **Built-in Modal Formlar** - Yeni kayıt, düzenleme, silme onayı modalleri
+- ✅ **Form Validasyonu** - Basit fonksiyon tabanlı validasyon
+- 📝 **Zengin Form Alanları** - Text, number, select, textarea, date, checkbox, email, password
 
 ## Kurulum
 
@@ -49,11 +52,65 @@ CSS dosyanızda Tailwind importları olduğundan emin olun:
 
 ## Hızlı Başlangıç
 
+### Modal Editing ile (Yeni - Önerilen)
+
+```tsx
+import { DataTable, type TableColumn } from 'portal-datatable'
+
+// 1. Kolon tanımı (editType ile form alanı tipi belirtin)
+const columns: TableColumn[] = [
+  { key: 'name', label: 'Ad', editType: 'text', required: true },
+  { key: 'email', label: 'E-posta', editType: 'email', required: true },
+  { key: 'role', label: 'Rol', editType: 'select', options: [
+    { label: 'Admin', value: 'admin' },
+    { label: 'User', value: 'user' },
+    { label: 'Editor', value: 'editor' }
+  ]},
+  { key: 'birthDate', label: 'Doğum Tarihi', editType: 'date' },
+  { key: 'active', label: 'Aktif', editType: 'checkbox' },
+  { key: 'notes', label: 'Notlar', editType: 'textarea' },
+]
+
+// 2. Veri
+const data = [
+  { id: 1, name: 'Ahmet', email: 'ahmet@example.com', role: 'admin', birthDate: '1990-01-15', active: true, notes: 'Not 1' },
+  { id: 2, name: 'Ayşe', email: 'ayse@example.com', role: 'user', birthDate: '1995-03-22', active: true, notes: 'Not 2' },
+]
+
+// 3. Bileşen - Modal editing aktif
+export function UserList() {
+  return (
+    <DataTable
+      columns={columns}
+      data={data}
+      title="Kullanıcı Yönetimi"
+      description="Kullanıcıları listeleyin, ekleyin, düzenleyin ve silin."
+      enableSorting={true}
+      enableFiltering={true}
+      enableGrouping={true}
+      enablePagination={true}
+      enableExcelExport={true}
+      showHeader={true}
+      editMode="modal"                    // Modal editing aktif
+      onSave={async (values) => await api.createUser(values)}     // Yeni kayıt
+      onUpdate={async (values) => await api.updateUser(values)}   // Düzenleme
+      onDelete={async (id) => await api.deleteUser(id)}           // Silme
+      modalConfig={{ 
+        createTitle: 'Yeni Kullanıcı', 
+        editTitle: 'Kullanıcıyı Düzenle',
+        width: 'lg' 
+      }}
+    />
+  )
+}
+```
+
+### Manuel Actions Kolonu ile (Eski Yöntem - Hala Desteklenir)
+
 ```tsx
 import { DataTable, type TableColumn } from 'portal-datatable'
 import { Edit, Trash2 } from 'lucide-react'
 
-// 1. Kolon tanımı
 const columns: TableColumn[] = [
   { key: 'StokKodu', label: 'Stok Kodu', width: 'w-[120px]', align: 'left' },
   { key: 'StokAdi', label: 'Stok Adı', width: 'w-auto', align: 'left' },
@@ -77,14 +134,11 @@ const columns: TableColumn[] = [
   }
 ]
 
-// 2. Veri
 const data = [
   { Id: 1, StokKodu: 'STK-001', StokAdi: 'Demir Çelik', PaletM2: 2.5, PaletMiktar: 100 },
   { Id: 2, StokKodu: 'STK-002', StokAdi: 'Alüminyum', PaletM2: 1.8, PaletMiktar: 150 },
-  // ...
 ]
 
-// 3. Bileşen
 export function StokListesi() {
   return (
     <DataTable
@@ -117,7 +171,7 @@ export function StokListesi() {
 | `isLoading` | `boolean` | `false` | Yüklenme durumu |
 | `error` | `string` | `undefined` | Hata mesajı |
 | `onReload` | `() => void` | - | Yenile butonu callback'i |
-| `onAdd` | `() => void` | - | Yeni kayıt butonu callback'i |
+| `onAdd` | `() => void` | - | Yeni kayıt butonu callback'i (eski yöntem) |
 | `addButtonLabel` | `string` | `'Yeni Kayıt'` | Ekle butonu metni |
 | `enableSorting` | `boolean` | `true` | Sıralama aktif/pasif |
 | `enableFiltering` | `boolean` | `true` | Filtreleme aktif/pasif |
@@ -130,24 +184,49 @@ export function StokListesi() {
 | `description` | `string` | - | Toolbar açıklaması |
 | `globalSearchPlaceholder` | `string` | `'Tabloda hızlı ara...'` | Arama input placeholder |
 | `detailColumns` | `TableColumn[]` | - | Detay satırı kolonları (görünüm butonu ile) |
+| `editMode` | `'modal' \| 'inline' \| 'none'` | `'none'` | **Yeni** Düzenleme modu: modal, inline veya kapalı |
+| `onSave` | `(data: TableData) => Promise<void>` | - | **Yeni** Yeni kayıt oluşturma callback'i |
+| `onUpdate` | `(data: TableData) => Promise<void>` | - | **Yeni** Kayıt güncelleme callback'i |
+| `onDelete` | `(id: string \| number) => Promise<void>` | - | **Yeni** Kayıt silme callback'i |
+| `modalConfig` | `ModalConfig` | - | **Yeni** Modal yapılandırması |
 
-### `TableColumn` Tipi
+### `ModalConfig` Tipi
+
+```ts
+interface ModalConfig {
+  createTitle?: string      // Yeni kayıt modal başlığı
+  editTitle?: string        // Düzenleme modal başlığı
+  width?: 'sm' | 'md' | 'lg' | 'xl'  // Modal genişliği (default: 'lg')
+}
+```
+
+### `TableColumn` Tipi (Güncellendi)
 
 ```ts
 interface TableColumn {
-  key: string                    // Veri objesindeki alan adı
-  label: string                  // Başlık metni
-  width?: string                 // Tailwind width class (örn: 'w-[120px]', 'w-auto')
-  align?: 'left' | 'right' | 'center'      // Hücre hizalama
-  headerAlign?: 'left' | 'right' | 'center' // Başlık hizalama
-  format?: 'number' | 'currency' | 'date'   // Excel export formatı
+  key: string                                    // Veri objesindeki alan adı
+  label: string                                  // Başlık metni
+  width?: string                                 // Tailwind width class (örn: 'w-[120px]', 'w-auto')
+  align?: 'left' | 'right' | 'center'            // Hücre hizalama
+  headerAlign?: 'left' | 'right' | 'center'      // Başlık hizalama
+  format?: 'number' | 'currency' | 'date'        // Excel export formatı
   aggregate?: 'count' | 'sum' | 'avg' | 'min' | 'max'  // Footer özeti
-  className?: string             // Hücreye ek class
-  sortable?: boolean             // Bu kolon sıralanabilir mi?
-  filterable?: boolean           // Bu kolon filtrelenebilir mi?
-  groupable?: boolean            // Bu kolona göre gruplanabilir mi?
+  className?: string                             // Hücreye ek class
+  sortable?: boolean                             // Bu kolon sıralanabilir mi?
+  filterable?: boolean                           // Bu kolon filtrelenebilir mi?
+  groupable?: boolean                            // Bu kolona göre gruplanabilir mi?
   render?: (row: TableData, level?: number) => React.ReactNode  // Özel render
-  actions?: (row: TableData) => React.ReactNode  // İşlem butonları
+  actions?: (row: TableData) => React.ReactNode  // İşlem butonları (eski yöntem)
+  
+  // --- YENİ: Form/Editing Alanları ---
+  editType?: 'text' | 'number' | 'select' | 'textarea' | 'date' | 'checkbox' | 'email' | 'password'
+  required?: boolean                             // Zorunlu alan mu?
+  validation?: (value: any, row?: TableData) => string | undefined  // Custom validasyon fonksiyonu
+  options?: { label: string; value: any }[]      // Select için seçenekler
+  editable?: boolean                             // Formda düzenlenebilir mi? (default: true)
+  hiddenInForm?: boolean                         // Formda gizle (default: false)
+  placeholder?: string                           // Input placeholder
+  helpText?: string                              // Altında gösterilecek yardım metni
 }
 ```
 
@@ -193,6 +272,83 @@ function CustomTable({ data }: { data: TableData[] }) {
     </table>
   )
 }
+```
+
+### `useTableForm` Hook (Yeni)
+
+Form state yönetimi için kullanılabilir:
+
+```tsx
+import { useTableForm, type FormFieldConfig } from 'portal-datatable'
+
+const fields: FormFieldConfig[] = [
+  { key: 'name', required: true },
+  { key: 'email', required: true, validation: (v) => v.includes('@') ? undefined : 'Geçersiz email' },
+  { key: 'age', validation: (v) => v >= 18 ? undefined : '18+ olmalı' },
+]
+
+const form = useTableForm({
+  initialValues: { name: '', email: '', age: '' },
+  fields,
+  onSubmit: async (values) => { await api.save(values) },
+  validateOnChange: true,
+  validateOnBlur: true,
+})
+
+// form.values, form.errors, form.touched, form.dirty, form.isSubmitting
+// form.handleChange, form.handleBlur, form.handleSubmit, form.validateField, form.validateAll
+// form.getFieldProps('name') -> { value, onChange, onBlur, error, 'aria-invalid' }
+```
+
+### UI Bileşenleri (Yeni - Export Edilir)
+
+```tsx
+import { 
+  Button, Input, Select, Textarea, DateInput, Checkbox,
+  FormModal, ConfirmModal 
+} from 'portal-datatable'
+
+// Button
+<Button variant="default | destructive | outline | secondary | ghost" size="sm | default | lg" loading={false}>
+  Buton
+</Button>
+
+// Input
+<Input label="Ad" placeholder="Adınız" error={errors.name} required />
+
+// Select
+<Select label="Rol" options={[{label: 'Admin', value: 'admin'}]} placeholder="Seçiniz..." />
+
+// Textarea
+<Textarea label="Notlar" rows={4} />
+
+// DateInput (native HTML5 date picker)
+<DateInput label="Doğum Tarihi" />
+
+// Checkbox
+<Checkbox label="Aktif" checked={true} onChange={...} />
+
+// FormModal
+<FormModal 
+  open={true} 
+  onClose={...} 
+  title="Yeni Kayıt" 
+  mode="create | edit" 
+  width="lg"
+  onSubmit={...}
+>
+  {formFields}
+</FormModal>
+
+// ConfirmModal
+<ConfirmModal 
+  open={true} 
+  onClose={...} 
+  onConfirm={...} 
+  title="Silme Onayı" 
+  message="Emin misiniz?" 
+  variant="danger | warning | info"
+/>
 ```
 
 ## Veri Formatları
@@ -284,7 +440,7 @@ const columns: TableColumn[] = [
 }
 ```
 
-### İşlem Kolonu
+### İşlem Kolonu (Eski Yöntem)
 
 ```ts
 {
@@ -317,6 +473,28 @@ const columns: TableColumn[] = [
 }
 ```
 
+### Formda Kolon Gizleme / Düzenleme
+
+```ts
+// Formda görünmesin (sadece tabloda gösterilsin)
+{ key: 'internalId', label: 'Internal ID', hiddenInForm: true }
+
+// Formda düzenlenemesin (sadece okunabilir)
+{ key: 'createdAt', label: 'Oluşturma', editable: false, editType: 'date' }
+
+// Custom validasyon
+{ 
+  key: 'email', 
+  label: 'E-posta', 
+  editType: 'email', 
+  required: true,
+  validation: (value, row) => {
+    if (!value.includes('@')) return 'Geçersiz e-posta'
+    if (row?.role === 'admin' && !value.endsWith('@company.com')) return 'Admin şirket maili olmalı'
+  }
+}
+```
+
 ## Dark Mode
 
 Tailwind `dark:` prefix'i ile tam desteklenir. Projenizde `darkMode: 'class'` veya `darkMode: 'media'` ayarlıysa otomatik çalışır.
@@ -332,17 +510,40 @@ Tailwind `dark:` prefix'i ile tam desteklenir. Projenizde `darkMode: 'class'` ve
 
 | Format | Boyut (gzipped) |
 |--------|-----------------|
-| ESM    | ~123 KB         |
-| CJS    | ~105 KB         |
+| ESM    | ~129 KB         |
+| CJS    | ~110 KB         |
 
 > `xlsx` kütüphanesi bundle'a dahil edilir (~80 KB gzipped). Sadece `enableExcelExport` kullanıyorsanız yük eklenir.
+> Yeni modal/form bileşenleri ~15 KB ek yük getirir.
 
 ## TypeScript
 
-Paket tam TypeScript desteğiyle gelir. `TableColumn`, `TableData`, `ColumnFilter`, `FilterOperator` tipleri export edilir.
+Paket tam TypeScript desteğiyle gelir. Tüm tipler export edilir:
 
 ```ts
-import { DataTable, type TableColumn, type TableData, useDataTable } from 'portal-datatable'
+import { 
+  DataTable, 
+  FormModal, 
+  ConfirmModal, 
+  Button, 
+  Input, 
+  Select, 
+  Textarea, 
+  DateInput, 
+  Checkbox,
+  useDataTable, 
+  useTableForm,
+  type TableColumn, 
+  type TableData, 
+  type ColumnFilter, 
+  type FilterOperator,
+  type EditType,
+  type SelectOption,
+  type EditMode,
+  type ModalConfig,
+  type FormFieldConfig,
+  type UseTableFormReturn
+} from 'portal-datatable'
 ```
 
 ## Yaygın Sorunlar
@@ -358,6 +559,9 @@ import { DataTable, type TableColumn, type TableData, useDataTable } from 'porta
 
 ### TypeScript hataları
 `"moduleResolution": "bundler"` veya `"moduleResolution": "node"` tsconfig.json'da ayarlı olmalı.
+
+### Modal form validation çalışmıyor
+`editType`, `required`, `validation` alanlarını `TableColumn` tanımında doğru belirttiğinizden emin olun. `validation` fonksiyonu `string | undefined` dönmelidir (hata varsa string, yoksa undefined).
 
 ## Lisans
 

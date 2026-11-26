@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react'
-import type { TableColumn, TableData } from '../types/table'
+import React, { useState, useMemo, useCallback, useEffect } from 'react'
+import type { TableColumn, TableData, EditMode, ModalConfig } from '../types/table'
 import { useDataTable } from '../hooks/useDataTable'
 import FilterPopup from './FilterPopup'
 import { getCellValue } from '../utils/DataHelpers'
@@ -8,8 +8,18 @@ import {
   Search, Loader2,
   ArrowUpDown, Filter, ChevronDown, Layers, ArrowUp, ArrowDown,
   Download, Database, RefreshCw, Eye, Plus,
-  ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight
+  ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight,
+  Edit, Trash2, X
 } from 'lucide-react'
+import { FormModal } from './FormModal'
+import { ConfirmModal } from './ConfirmModal'
+import { Button } from './ui/Button'
+import { Input } from './ui/Input'
+import { Select } from './ui/Select'
+import { Textarea } from './ui/Textarea'
+import { DateInput } from './ui/DateInput'
+import { Checkbox } from './ui/Checkbox'
+import { useTableForm, type FormFieldConfig } from '../hooks/useTableForm'
 
 interface GroupRowProps {
   item: any
@@ -69,13 +79,18 @@ interface DataRowProps {
   detailColumns?: TableColumn[]
   dt: ReturnType<typeof useDataTable>
   isColumnNumeric: (key: string) => boolean
+  onEdit?: (row: TableData) => void
+  onDelete?: (row: TableData) => void
+  editMode?: EditMode
 }
 
-const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, dt, isColumnNumeric }) => {
+const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, dt, isColumnNumeric, onEdit, onDelete, editMode }) => {
   let calculatedPaddingLeft = 16
   if (level > 0) {
     calculatedPaddingLeft += level * 20
   }
+
+  const showActions = editMode !== 'none' && (onEdit || onDelete)
 
   return (
     <tr key={item.id || item.Id} className="hover:bg-indigo-50/30 dark:hover:bg-slate-700/30 transition-colors group text-slate-600 dark:text-slate-300">
@@ -98,6 +113,32 @@ const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, 
           </td>
         )
       })}
+      {showActions && (
+        <td className="px-4 py-3 whitespace-nowrap text-center w-[100px]">
+          <div className="flex items-center justify-center gap-1.5">
+            {onEdit && (
+              <button
+                onClick={(e) => { e.stopPropagation(); onEdit(item); }}
+                className="p-1.5 text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                title="Düzenle"
+                aria-label="Düzenle"
+              >
+                <Edit size={14} />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                onClick={(e) => { e.stopPropagation(); onDelete(item); }}
+                className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                title="Sil"
+                aria-label="Sil"
+              >
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
+        </td>
+      )}
     </tr>
   )
 }
@@ -121,6 +162,11 @@ interface DataTableProps {
   title?: string
   description?: string
   detailColumns?: TableColumn[]
+  editMode?: EditMode
+  onSave?: (data: TableData) => Promise<void>
+  onUpdate?: (data: TableData) => Promise<void>
+  onDelete?: (id: string | number) => Promise<void>
+  modalConfig?: ModalConfig
 }
 
 const DataTable: React.FC<DataTableProps> = ({
@@ -142,9 +188,19 @@ const DataTable: React.FC<DataTableProps> = ({
   description,
   globalSearchPlaceholder = "Tabloda hızlı ara...",
   detailColumns,
+  editMode = 'none',
+  onSave,
+  onUpdate,
+  onDelete,
+  modalConfig,
 }) => {
   const [activeFilterPopup, setActiveFilterPopup] = useState<string | null>(null)
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set())
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [editingRow, setEditingRow] = useState<TableData | null>(null)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [deletingRow, setDeletingRow] = useState<TableData | null>(null)
 
   const dt = useDataTable(data, initialGroupingKeys)
 
@@ -157,6 +213,51 @@ const DataTable: React.FC<DataTableProps> = ({
     const sample = data.slice(0, 10)
     return sample.some(row => isNumeric(getCellValue(row, key)))
   }
+
+  const getFieldConfig = useCallback((): FormFieldConfig[] => {
+    return columns
+      .filter(col => col.editable !== false && !col.hiddenInForm && !col.actions)
+      .map(col => ({
+        key: col.key,
+        required: col.required,
+        validation: col.validation,
+      }))
+  }, [columns])
+
+  const getInitialValues = useCallback((row?: TableData): TableData => {
+    const initial: TableData = {}
+    columns
+      .filter(col => col.editable !== false && !col.hiddenInForm && !col.actions)
+      .forEach(col => {
+        initial[col.key] = row ? getCellValue(row, col.key) : ''
+      })
+    return initial
+  }, [columns])
+
+  const formFields = getFieldConfig()
+  const initialValues = getInitialValues(editingRow || undefined)
+
+  const form = useTableForm({
+    initialValues,
+    fields: formFields,
+    onSubmit: async (values) => {
+      if (editingRow) {
+        await onUpdate?.({ ...editingRow, ...values })
+      } else {
+        await onSave?.(values)
+      }
+    },
+    validateOnChange: true,
+    validateOnBlur: true,
+  })
+
+  useEffect(() => {
+    if (editingRow && showEditModal) {
+      form.resetForm(getInitialValues(editingRow))
+    } else if (!editingRow && showCreateModal) {
+      form.resetForm(getInitialValues())
+    }
+  }, [editingRow, showEditModal, showCreateModal, form, getInitialValues])
 
   const aggregates = useMemo(() => {
     const hasAggregates = columns.some(col => col.aggregate)
@@ -315,9 +416,192 @@ const DataTable: React.FC<DataTableProps> = ({
   }
 
   const hasActiveFilters = (enableFiltering && Object.keys(dt.columnFilters).length > 0) || (enableGrouping && dt.groupingKeys.length > 0)
-  const showToolbar = showHeader || enableExcelExport || onReload || hasActiveFilters
+  const showToolbar = showHeader || enableExcelExport || onReload || hasActiveFilters || (editMode !== 'none' && onSave)
 
   const rowsToRender = enablePagination ? dt.displayData : (dt.groupedOrSortedData || [])
+
+  const renderFormField = (col: TableColumn) => {
+    const fieldProps = form.getFieldProps(col.key)
+    const isRequired = col.required
+
+    switch (col.editType) {
+      case 'number':
+        return (
+          <Input
+            key={col.key}
+            type="number"
+            label={col.label}
+            placeholder={col.placeholder}
+            helpText={col.helpText}
+            required={isRequired}
+            error={fieldProps.error}
+            value={fieldProps.value}
+            onChange={fieldProps.onChange}
+            onBlur={fieldProps.onBlur}
+            step="any"
+            min={0}
+          />
+        )
+      case 'select':
+        return (
+          <Select
+            key={col.key}
+            label={col.label}
+            placeholder={col.placeholder || 'Seçiniz...'}
+            helpText={col.helpText}
+            required={isRequired}
+            error={fieldProps.error}
+            options={col.options || []}
+            value={fieldProps.value}
+            onChange={fieldProps.onChange}
+            onBlur={fieldProps.onBlur}
+          />
+        )
+      case 'textarea':
+        return (
+          <Textarea
+            key={col.key}
+            label={col.label}
+            placeholder={col.placeholder}
+            helpText={col.helpText}
+            required={isRequired}
+            error={fieldProps.error}
+            value={fieldProps.value}
+            onChange={fieldProps.onChange}
+            onBlur={fieldProps.onBlur}
+            rows={4}
+          />
+        )
+      case 'date':
+        return (
+          <DateInput
+            key={col.key}
+            label={col.label}
+            helpText={col.helpText}
+            required={isRequired}
+            error={fieldProps.error}
+            value={fieldProps.value}
+            onChange={fieldProps.onChange}
+          />
+        )
+      case 'checkbox':
+        return (
+          <Checkbox
+            key={col.key}
+            label={col.label}
+            helpText={col.helpText}
+            checked={Boolean(fieldProps.value)}
+            onChange={(e) => fieldProps.onChange(e.target.checked)}
+          />
+        )
+      case 'email':
+        return (
+          <Input
+            key={col.key}
+            type="email"
+            label={col.label}
+            placeholder={col.placeholder}
+            helpText={col.helpText}
+            required={isRequired}
+            error={fieldProps.error}
+            value={fieldProps.value}
+            onChange={fieldProps.onChange}
+            onBlur={fieldProps.onBlur}
+          />
+        )
+      case 'password':
+        return (
+          <Input
+            key={col.key}
+            type="password"
+            label={col.label}
+            placeholder={col.placeholder}
+            helpText={col.helpText}
+            required={isRequired}
+            error={fieldProps.error}
+            value={fieldProps.value}
+            onChange={fieldProps.onChange}
+            onBlur={fieldProps.onBlur}
+          />
+        )
+      default:
+        return (
+          <Input
+            key={col.key}
+            type="text"
+            label={col.label}
+            placeholder={col.placeholder}
+            helpText={col.helpText}
+            required={isRequired}
+            error={fieldProps.error}
+            value={fieldProps.value}
+            onChange={fieldProps.onChange}
+            onBlur={fieldProps.onBlur}
+          />
+        )
+    }
+  }
+
+  const renderFormFields = () => {
+    const editableColumns = columns.filter(col => col.editable !== false && !col.hiddenInForm && !col.actions)
+    const half = Math.ceil(editableColumns.length / 2)
+    const leftCols = editableColumns.slice(0, half)
+    const rightCols = editableColumns.slice(half)
+
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="space-y-5">
+          {leftCols.map(renderFormField)}
+        </div>
+        <div className="space-y-5">
+          {rightCols.map(renderFormField)}
+        </div>
+      </div>
+    )
+  }
+
+  const handleCreateClick = () => {
+    if (editMode === 'modal' && onSave) {
+      setEditingRow(null)
+      setShowCreateModal(true)
+    } else if (onAdd) {
+      onAdd()
+    }
+  }
+
+  const handleEditClick = (row: TableData) => {
+    if (editMode === 'modal' && onUpdate) {
+      setEditingRow(row)
+      setShowEditModal(true)
+    }
+  }
+
+  const handleDeleteClick = (row: TableData) => {
+    if (editMode === 'modal' && onDelete) {
+      setDeletingRow(row)
+      setShowDeleteConfirm(true)
+    }
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deletingRow || !onDelete) return
+    const id = deletingRow.id || deletingRow.Id
+    if (id !== undefined && id !== null) {
+      await onDelete(id)
+    }
+    setShowDeleteConfirm(false)
+    setDeletingRow(null)
+  }
+
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    await form.handleSubmit(e)
+    if (!form.errors || Object.keys(form.errors).filter(k => form.errors[k]).length === 0) {
+      setShowCreateModal(false)
+      setShowEditModal(false)
+      setEditingRow(null)
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -335,16 +619,28 @@ const DataTable: React.FC<DataTableProps> = ({
             )}
           </div>
           <div className="flex items-center gap-2">
-            {onAdd && (
-              <button onClick={onAdd} className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium flex items-center gap-2 transition-colors shadow-sm shadow-indigo-200 dark:shadow-none">
+            {(editMode !== 'none' && onSave) && (
+              <Button onClick={handleCreateClick} size="sm" className="gap-2">
                 <Plus size={14} /> {addButtonLabel}
-              </button>
+              </Button>
+            )}
+            {onAdd && editMode === 'none' && (
+              <Button onClick={onAdd} size="sm" className="gap-2">
+                <Plus size={14} /> {addButtonLabel}
+              </Button>
             )}
             {hasActiveFilters ? (
-              <button onClick={() => { dt.setColumnFilters({}); dt.setGroupingKeys([]); setExpandedGroups(new Set()); }} className="px-2.5 py-1.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-[10px] font-bold rounded-lg border border-red-100 dark:border-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors">SIFIRLA</button>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => { dt.setColumnFilters({}); dt.setGroupingKeys([]); setExpandedGroups(new Set()); }}
+                className="text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/30 hover:bg-red-50 dark:hover:bg-red-900/20"
+              >
+                <X size={12} className="mr-1" /> Sıfırla
+              </Button>
             ) : null}
-            {onReload && <button onClick={onReload} className="p-2 text-slate-400 dark:text-slate-500 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all"><RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} /></button>}
-            {enableExcelExport && <button onClick={exportToExcel} title="Excel'e Aktar" className="p-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-slate-800 dark:hover:bg-slate-800 border border-emerald-700 dark:border-slate-700 rounded-lg text-white dark:text-slate-500 dark:hover:text-emerald-400 shadow-md shadow-emerald-200 dark:shadow-none transition-all active:scale-[0.98]"><Download size={16} /></button>}
+            {onReload && <Button variant="ghost" size="sm" onClick={onReload} disabled={isLoading}><RefreshCw size={15} className={isLoading ? 'animate-spin' : ''} /></Button>}
+            {enableExcelExport && <Button variant="ghost" size="sm" onClick={exportToExcel}><Download size={16} /></Button>}
           </div>
         </div>
       )}
@@ -466,13 +762,18 @@ const DataTable: React.FC<DataTableProps> = ({
                     </th>
                   )
                 })}
+                {(editMode !== 'none' && (onUpdate || onDelete)) && (
+                  <th className="relative px-4 h-12 w-[100px] text-center">
+                    <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider">İşlemler</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
               {isLoading ? (
-                <tr><td colSpan={columns.length + (detailColumns ? 1 : 0)} className="text-center p-8"><Loader2 className="animate-spin text-indigo-500 dark:text-indigo-400 mx-auto" /></td></tr>
+                <tr><td colSpan={columns.length + (detailColumns ? 1 : 0) + ((editMode !== 'none' && (onUpdate || onDelete)) ? 1 : 0)} className="text-center p-8"><Loader2 className="animate-spin text-indigo-500 dark:text-indigo-400 mx-auto" /></td></tr>
               ) : error ? (
-                <tr><td colSpan={columns.length + (detailColumns ? 1 : 0)} className="text-center p-8 text-red-500 dark:text-red-400">{error}</td></tr>
+                <tr><td colSpan={columns.length + (detailColumns ? 1 : 0) + ((editMode !== 'none' && (onUpdate || onDelete)) ? 1 : 0)} className="text-center p-8 text-red-500 dark:text-red-400">{error}</td></tr>
               ) : (
                 <>
                   {rowsToRender.map((item: any, index: number) => {
@@ -500,12 +801,15 @@ const DataTable: React.FC<DataTableProps> = ({
                         detailColumns={detailColumns}
                         dt={dt}
                         isColumnNumeric={isColumnNumeric}
+                        onEdit={handleEditClick}
+                        onDelete={handleDeleteClick}
+                        editMode={editMode}
                       />
                     )
                   })}
                   {enablePagination && dt.displayData.length < dt.itemsPerPage && Array.from({ length: dt.itemsPerPage - dt.displayData.length }).map((_, idx) => (
                     <tr key={`empty-${idx}`}>
-                      <td colSpan={columns.length + (detailColumns ? 1 : 0)} className="px-4 py-3 text-[12px]">&nbsp;</td>
+                      <td colSpan={columns.length + (detailColumns ? 1 : 0) + ((editMode !== 'none' && (onUpdate || onDelete)) ? 1 : 0)} className="px-4 py-3 text-[12px]">&nbsp;</td>
                     </tr>
                   ))}
                 </>
@@ -529,6 +833,7 @@ const DataTable: React.FC<DataTableProps> = ({
                       ) : (idx === 0 && !detailColumns ? 'GENEL TOPLAM' : '')}
                     </td>
                   ))}
+                  {(editMode !== 'none' && (onUpdate || onDelete)) && <td></td>}
                 </tr>
               </tfoot>
             )}
@@ -542,16 +847,50 @@ const DataTable: React.FC<DataTableProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5">
-              <button onClick={() => dt.setCurrentPage(1)} disabled={dt.currentPage === 1} className="p-1.5 disabled:opacity-20 text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"><ChevronsLeft size={16} /></button>
-              <button onClick={() => dt.setCurrentPage(p => Math.max(1, p - 1))} disabled={dt.currentPage === 1} className="p-1.5 disabled:opacity-20 text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"><ChevronLeft size={16} /></button>
-              <div className="flex items-center gap-1 px-1">{Array.from({ length: dt.totalPages }, (_, i) => i + 1).slice(Math.max(0, dt.currentPage - 2), dt.currentPage + 1).map(n => (<button key={n} onClick={() => dt.setCurrentPage(n)} className={`w-7 h-7 rounded-lg text-[10px] font-bold ${dt.currentPage === n ? 'bg-indigo-600 dark:bg-slate-700 text-white shadow-md dark:shadow-none' : 'text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 border border-transparent'}`}>{n}</button>))}</div>
-              <button onClick={() => dt.setCurrentPage(p => Math.min(dt.totalPages, p + 1))} disabled={dt.currentPage === dt.totalPages} className="p-1.5 disabled:opacity-20 text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"><ChevronRight size={16} /></button>
-              <button onClick={() => dt.setCurrentPage(dt.totalPages)} disabled={dt.currentPage === dt.totalPages} className="p-1.5 disabled:opacity-20 text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400"><ChevronsRight size={16} /></button>
+              <Button variant="ghost" size="sm" onClick={() => dt.setCurrentPage(1)} disabled={dt.currentPage === 1}><ChevronsLeft size={16} /></Button>
+              <Button variant="ghost" size="sm" onClick={() => dt.setCurrentPage(p => Math.max(1, p - 1))} disabled={dt.currentPage === 1}><ChevronLeft size={16} /></Button>
+              <div className="flex items-center gap-1 px-1">{Array.from({ length: dt.totalPages }, (_, i) => i + 1).slice(Math.max(0, dt.currentPage - 2), dt.currentPage + 1).map(n => (<Button key={n} variant={dt.currentPage === n ? 'default' : 'ghost'} size="sm" className="w-7 h-7 p-0" onClick={() => dt.setCurrentPage(n)}>{n}</Button>))}</div>
+              <Button variant="ghost" size="sm" onClick={() => dt.setCurrentPage(p => Math.min(dt.totalPages, p + 1))} disabled={dt.currentPage === dt.totalPages}><ChevronRight size={16} /></Button>
+              <Button variant="ghost" size="sm" onClick={() => dt.setCurrentPage(dt.totalPages)} disabled={dt.currentPage === dt.totalPages}><ChevronsRight size={16} /></Button>
             </div>
           </div>
         )}
       </div>
 
+      <FormModal
+        open={showCreateModal}
+        onClose={() => { setShowCreateModal(false); setEditingRow(null); }}
+        title={modalConfig?.createTitle || 'Yeni Kayıt Oluştur'}
+        submitLabel="Oluştur"
+        mode="create"
+        width={modalConfig?.width || 'lg'}
+        onSubmit={handleFormSubmit}
+      >
+        {renderFormFields()}
+      </FormModal>
+
+      <FormModal
+        open={showEditModal}
+        onClose={() => { setShowEditModal(false); setEditingRow(null); }}
+        title={modalConfig?.editTitle || 'Kaydı Düzenle'}
+        submitLabel="Güncelle"
+        mode="edit"
+        width={modalConfig?.width || 'lg'}
+        onSubmit={handleFormSubmit}
+      >
+        {renderFormFields()}
+      </FormModal>
+
+      <ConfirmModal
+        open={showDeleteConfirm}
+        onClose={() => { setShowDeleteConfirm(false); setDeletingRow(null); }}
+        onConfirm={handleConfirmDelete}
+        title="Kaydı Sil"
+        message={deletingRow ? `"${deletingRow[columns.find(c => !c.hiddenInForm && !c.actions)?.key || 'id'] || deletingRow.id || deletingRow.Id}" kaydını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.` : 'Bu kaydı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.'}
+        confirmLabel="Evet, Sil"
+        cancelLabel="İptal"
+        variant="danger"
+      />
     </div>
   )
 }
