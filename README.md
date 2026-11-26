@@ -1,4 +1,4 @@
-# datatable
+# portal-datatable
 
 React + Tailwind CSS için gelişmiş, özellik zengin DataTable bileşeni. Sıralama, filtreleme, gruplama, sayfalama ve Excel export özellikleriyle gelir.
 
@@ -18,7 +18,7 @@ React + Tailwind CSS için gelişmiş, özellik zengin DataTable bileşeni. Sır
 ## Kurulum
 
 ```bash
-npm i datatable lucide-react clsx tailwind-merge
+npm i portal-datatable lucide-react clsx tailwind-merge
 ```
 
 > **Peer Dependencies** (projenizde zaten olmalı):
@@ -27,14 +27,14 @@ npm i datatable lucide-react clsx tailwind-merge
 
 ### Tailwind Konfigürasyonu
 
-`tailwind.config.js` dosyanıza `datatable` kaynaklarını ekleyin:
+`tailwind.config.js` dosyanıza `portal-datatable` kaynaklarını ekleyin:
 
 ```js
 // tailwind.config.js
 export default {
   content: [
     "./src/**/*.{js,ts,jsx,tsx}",
-    "./node_modules/datatable/src/**/*.{js,ts,jsx,tsx}"  // ← BU SATIRI EKLEYİN
+    "./node_modules/portal-datatable/src/**/*.{js,ts,jsx,tsx}"  // ← BU SATIRI EKLEYİN
   ],
   // ...
 }
@@ -50,7 +50,7 @@ CSS dosyanızda Tailwind importları olduğundan emin olun:
 ## Hızlı Başlangıç
 
 ```tsx
-import { DataTable, type TableColumn } from 'datatable'
+import { DataTable, type TableColumn } from 'portal-datatable'
 import { Edit, Trash2 } from 'lucide-react'
 
 // 1. Kolon tanımı
@@ -156,7 +156,7 @@ interface TableColumn {
 Manuel kontrol için hook'u doğrudan kullanabilirsiniz:
 
 ```tsx
-import { useDataTable, type TableData } from 'datatable'
+import { useDataTable, type TableData } from 'portal-datatable'
 
 function CustomTable({ data }: { data: TableData[] }) {
   const dt = useDataTable(data, ['Sehir']) // ['Sehir'] ile başlangıçta grupla
@@ -342,13 +342,13 @@ Tailwind `dark:` prefix'i ile tam desteklenir. Projenizde `darkMode: 'class'` ve
 Paket tam TypeScript desteğiyle gelir. `TableColumn`, `TableData`, `ColumnFilter`, `FilterOperator` tipleri export edilir.
 
 ```ts
-import { DataTable, type TableColumn, type TableData, useDataTable } from 'datatable'
+import { DataTable, type TableColumn, type TableData, useDataTable } from 'portal-datatable'
 ```
 
 ## Yaygın Sorunlar
 
 ### Tailwind stilleri uygulanmıyor
-`tailwind.config.js` content dizinine `./node_modules/datatable/src/**/*.{js,ts,jsx,tsx}` eklediğinizden emin olun.
+`tailwind.config.js` content dizinine `./node_modules/portal-datatable/src/**/*.{js,ts,jsx,tsx}` eklediğinizden emin olun.
 
 ### `lucide-react` ikonlar görünmüyor
 `lucide-react` peer dependency olarak gereklidir. Projenize kurulu olmalı.
