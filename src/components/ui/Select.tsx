@@ -15,7 +15,7 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
   placeholder?: string
 }
 
-export function Select({ 
+export const Select = React.memo(({ 
   className, 
   label, 
   error, 
@@ -25,7 +25,7 @@ export function Select({
   placeholder = 'Seçiniz...',
   id,
   ...props 
-}: SelectProps) {
+}: SelectProps) => {
   const selectId = id || label?.toLowerCase().replace(/\s+/g, '-')
 
   return (
@@ -74,4 +74,6 @@ export function Select({
       )}
     </div>
   )
-}
+})
+
+Select.displayName = 'Select'

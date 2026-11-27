@@ -8,7 +8,7 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
   helpText?: string
 }
 
-export function Checkbox({ 
+export const Checkbox = React.memo(({ 
   className, 
   label, 
   error, 
@@ -17,7 +17,7 @@ export function Checkbox({
   checked,
   onChange,
   ...props 
-}: CheckboxProps) {
+}: CheckboxProps) => {
   const checkboxId = id || label?.toLowerCase().replace(/\s+/g, '-')
 
   return (
@@ -62,4 +62,6 @@ export function Checkbox({
       </div>
     </div>
   )
-}
+})
+
+Checkbox.displayName = 'Checkbox'

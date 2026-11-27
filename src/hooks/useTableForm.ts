@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useRef } from 'react'
 import type { TableData } from '../types/table'
 
 export interface FormFieldConfig {
@@ -52,6 +52,15 @@ export function useTableForm({
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitCount, setSubmitCount] = useState(0)
+
+  const handlersRef = useRef<Record<string, { onChange: any; onBlur: any }>>({})
+  const fieldPropsRef = useRef<Record<string, any>>({})
+  const valuesRef = useRef(values)
+  const errorsRef = useRef(errors)
+  const handleChangeRef = useRef<(key: string, value: any) => void>(() => {})
+  const handleBlurRef = useRef<(key: string) => void>(() => {})
+  valuesRef.current = values
+  errorsRef.current = errors
 
   const dirty = useMemo(() => {
     return JSON.stringify(values) !== JSON.stringify(initialValues)
@@ -108,6 +117,9 @@ export function useTableForm({
     }
   }, [validateOnBlur, validateField])
 
+  handleChangeRef.current = handleChange
+  handleBlurRef.current = handleBlur
+
   const handleSubmit = useCallback(async (e?: React.FormEvent<HTMLFormElement>) => {
     e?.preventDefault()
     
@@ -142,16 +154,31 @@ export function useTableForm({
     setTouched({})
   }, [initialValues])
 
-  const getFieldProps = useCallback((key: string) => ({
-    value: values[key] ?? '',
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | any) => {
-      const value = e?.target?.value ?? e
-      handleChange(key, value)
-    },
-    onBlur: () => handleBlur(key),
-    error: errors[key],
-    'aria-invalid': !!errors[key],
-  }), [values, errors, handleChange, handleBlur])
+  const getFieldProps = useCallback((key: string) => {
+    if (!handlersRef.current[key]) {
+      handlersRef.current[key] = {
+        onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | any) => {
+          const value = e?.target?.value ?? e
+          handleChangeRef.current(key, value)
+        },
+        onBlur: () => handleBlurRef.current(key),
+      }
+    }
+    if (!fieldPropsRef.current[key]) {
+      fieldPropsRef.current[key] = {
+        value: valuesRef.current[key] ?? '',
+        onChange: handlersRef.current[key].onChange,
+        onBlur: handlersRef.current[key].onBlur,
+        error: errorsRef.current[key],
+        'aria-invalid': !!errorsRef.current[key],
+      }
+    } else {
+      fieldPropsRef.current[key].value = valuesRef.current[key] ?? ''
+      fieldPropsRef.current[key].error = errorsRef.current[key]
+      fieldPropsRef.current[key]['aria-invalid'] = !!errorsRef.current[key]
+    }
+    return fieldPropsRef.current[key]
+  }, [])
 
   return {
     values,

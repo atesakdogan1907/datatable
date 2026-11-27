@@ -18,7 +18,7 @@ function formatDateForInput(date: Date | string | null | undefined): string {
   return d.toISOString().split('T')[0]
 }
 
-export function DateInput({ 
+export const DateInput = React.memo(({ 
   className, 
   label, 
   error, 
@@ -28,7 +28,7 @@ export function DateInput({
   onChange,
   id,
   ...props 
-}: DateInputProps) {
+}: DateInputProps) => {
   const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
   const formattedValue = formatDateForInput(value)
 
@@ -81,4 +81,6 @@ export function DateInput({
       )}
     </div>
   )
-}
+})
+
+DateInput.displayName = 'DateInput'

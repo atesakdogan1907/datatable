@@ -8,7 +8,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   required?: boolean
 }
 
-export function Input({ 
+export const Input = React.memo(({ 
   className, 
   label, 
   error, 
@@ -16,7 +16,7 @@ export function Input({
   required = false,
   id,
   ...props 
-}: InputProps) {
+}: InputProps) => {
   const inputId = id || label?.toLowerCase().replace(/\s+/g, '-')
 
   return (
@@ -58,4 +58,6 @@ export function Input({
       )}
     </div>
   )
-}
+})
+
+Input.displayName = 'Input'

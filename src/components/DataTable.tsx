@@ -186,7 +186,7 @@ const DataTable: React.FC<DataTableProps> = ({
   showHeader = false,
   title,
   description,
-  globalSearchPlaceholder = "Tabloda hızlı ara...",
+  globalSearchPlaceholder = "Tabloda hızlı ara...Ates",
   detailColumns,
   editMode = 'none',
   onSave,
@@ -234,8 +234,8 @@ const DataTable: React.FC<DataTableProps> = ({
     return initial
   }, [columns])
 
-  const formFields = getFieldConfig()
-  const initialValues = getInitialValues(editingRow || undefined)
+  const formFields = useMemo(() => getFieldConfig(), [columns])
+  const initialValues = useMemo(() => getInitialValues(editingRow || undefined), [editingRow, columns])
 
   const form = useTableForm({
     initialValues,
@@ -257,7 +257,7 @@ const DataTable: React.FC<DataTableProps> = ({
     } else if (!editingRow && showCreateModal) {
       form.resetForm(getInitialValues())
     }
-  }, [editingRow, showEditModal, showCreateModal, form, getInitialValues])
+  }, [editingRow, showEditModal, showCreateModal, getInitialValues])
 
   const aggregates = useMemo(() => {
     const hasAggregates = columns.some(col => col.aggregate)

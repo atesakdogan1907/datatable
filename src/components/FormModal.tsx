@@ -72,7 +72,7 @@ export function FormModal({
         previousActiveElement.current?.focus()
       }
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 

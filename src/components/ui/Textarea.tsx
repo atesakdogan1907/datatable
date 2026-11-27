@@ -8,7 +8,7 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
   required?: boolean
 }
 
-export function Textarea({ 
+export const Textarea = React.memo(({ 
   className, 
   label, 
   error, 
@@ -17,7 +17,7 @@ export function Textarea({
   id,
   rows = 3,
   ...props 
-}: TextareaProps) {
+}: TextareaProps) => {
   const textareaId = id || label?.toLowerCase().replace(/\s+/g, '-')
 
   return (
@@ -60,4 +60,6 @@ export function Textarea({
       )}
     </div>
   )
-}
+})
+
+Textarea.displayName = 'Textarea'
