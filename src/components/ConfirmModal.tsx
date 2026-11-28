@@ -16,13 +16,13 @@ export interface ConfirmModalProps {
 }
 
 const variantStyles = {
-  danger: 'border-red-200 bg-red-50/30 dark:border-red-800 dark:bg-red-900/20',
+  danger: 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/30',
   warning: 'border-amber-200 bg-amber-50/30 dark:border-amber-800 dark:bg-amber-900/20',
   info: 'border-blue-200 bg-blue-50/30 dark:border-blue-800 dark:bg-blue-900/20',
 }
 
 const variantIconBg = {
-  danger: 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',
+  danger: 'bg-red-100 text-red-500 dark:bg-red-700/30 dark:text-red-400',
   warning: 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400',
   info: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
 }
@@ -95,7 +95,7 @@ export function ConfirmModal({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fade-in p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-sm animate-fade-in p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

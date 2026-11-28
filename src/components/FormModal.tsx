@@ -77,14 +77,14 @@ export function FormModal({
   if (!open) return null
 
   const modeStyles = mode === 'create' 
-    ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-800 dark:bg-emerald-900/20' 
-    : 'border-amber-200 bg-amber-50/30 dark:border-amber-800 dark:bg-amber-900/20'
-  const modeIconBg = mode === 'create' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400'
+    ? 'border-gray-300 bg-gray-50 dark:border-gray-600 dark:bg-gray-800/30' 
+    : 'border-gray-300 bg-gray-50 dark:border-gray-600 dark:bg-gray-800/30'
+  const modeIconBg = mode === 'create' ? 'bg-gray-100 text-gray-500 dark:bg-gray-700/30 dark:text-gray-400' : 'bg-gray-100 text-gray-500 dark:bg-gray-700/30 dark:text-gray-400'
   const modeIcon = mode === 'create' ? '➕' : '✏️'
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fade-in p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-sm animate-fade-in p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
