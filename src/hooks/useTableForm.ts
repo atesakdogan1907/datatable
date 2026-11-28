@@ -24,7 +24,7 @@ export interface UseTableFormReturn {
   submitCount: number
   handleChange: (key: string, value: any) => void
   handleBlur: (key: string) => void
-  handleSubmit: (e?: React.FormEvent<HTMLFormElement>) => Promise<void>
+  handleSubmit: (e?: React.FormEvent<HTMLFormElement>) => Promise<boolean>
   setValues: (values: TableData) => void
   setFieldValue: (key: string, value: any) => void
   setFieldError: (key: string, error: string | undefined) => void
@@ -103,10 +103,18 @@ export function useTableForm({
     setValuesState(prev => ({ ...prev, [key]: value }))
     
     if (validateOnChange) {
-      const error = validateField(key)
-      setErrors(prev => ({ ...prev, [key]: error || '' }))
+      const field = fields.find(f => f.key === key)
+      if (field) {
+        let error: string | undefined
+        if (field.required && (value === undefined || value === null || value === '')) {
+          error = 'Bu alan zorunludur'
+        } else if (field.validation) {
+          error = field.validation(value, values)
+        }
+        setErrors(prev => ({ ...prev, [key]: error || '' }))
+      }
     }
-  }, [validateOnChange, validateField])
+  }, [validateOnChange, fields, values])
 
   const handleBlur = useCallback((key: string) => {
     setTouched(prev => ({ ...prev, [key]: true }))
@@ -123,12 +131,14 @@ export function useTableForm({
   const handleSubmit = useCallback(async (e?: React.FormEvent<HTMLFormElement>) => {
     e?.preventDefault()
     
-    if (!validateAll()) return
+    const isValid = validateAll()
+    if (!isValid) return false
     
     setIsSubmitting(true)
     try {
       await onSubmit(values)
       setSubmitCount(prev => prev + 1)
+      return true
     } finally {
       setIsSubmitting(false)
     }

@@ -186,7 +186,7 @@ const DataTable: React.FC<DataTableProps> = ({
   showHeader = false,
   title,
   description,
-  globalSearchPlaceholder = "Tabloda hızlı ara...Ates",
+  globalSearchPlaceholder = "Tabloda hızlı ara...",
   detailColumns,
   editMode = 'none',
   onSave,
@@ -247,7 +247,7 @@ const DataTable: React.FC<DataTableProps> = ({
         await onSave?.(values)
       }
     },
-    validateOnChange: true,
+    validateOnChange: false,
     validateOnBlur: true,
   })
 
@@ -595,8 +595,8 @@ const DataTable: React.FC<DataTableProps> = ({
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    await form.handleSubmit(e)
-    if (!form.errors || Object.keys(form.errors).filter(k => form.errors[k]).length === 0) {
+    const submitted = await form.handleSubmit(e)
+    if (submitted) {
       setShowCreateModal(false)
       setShowEditModal(false)
       setEditingRow(null)
