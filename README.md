@@ -1,102 +1,104 @@
 # portal-datatable
 
-React + Tailwind CSS için gelişmiş, özellik zengin DataTable bileşeni. Sıralama, filtreleme, gruplama, sayfalama, Excel export ve **built-in modal form** özellikleriyle gelir.
+Advanced, feature-rich DataTable component for React + Tailwind CSS. Comes with sorting, filtering, grouping, pagination, Excel export and **built-in modal forms**.
 
-## Özellikler
+## Features
 
-- 🔍 **Global Arama** - Tüm tabloda anlık arama
-- 📊 **Kolon Sıralama** - Artan/azalan/kapalı (3 durum)
-- 🔎 **Kolon Filtreleme** - Metin (içerir, eşittir, başlar/bitir) ve Sayısal (=, ≠, >, <, ≥, ≤) operatörler
-- 📂 **Gruplama** - Çoklu kolon ile hiyerarşik grup yapısı (aç/kapa)
-- 📄 **Sayfalama** - 10/20/50/100 kayıt, sayfa navigasyonu
-- 📈 **Özet Satırları** - Toplam, Ortalama, Min, Max, Sayım (footer)
-- 📤 **Excel Export** - Formatlı (sayı/tarih/para birimi) .xlsx çıktısı
-- 🎨 **Tam Tailwind** - Dark mode, responsive, özelleştirilebilir stiller
-- ⌨️ **TypeScript** - Tam tip desteği
-- 📦 **Tree-shaking** - Sadece kullanılanları bundle'a dahil eder
-- 🪟 **Built-in Modal Formlar** - Yeni kayıt, düzenleme, silme onayı modalleri
-- ✅ **Form Validasyonu** - Basit fonksiyon tabanlı validasyon
-- 📝 **Zengin Form Alanları** - Text, number, select, textarea, date, checkbox, email, password
+- 🔍 **Global Search** - Instant search across the whole table
+- 📊 **Column Sorting** - Ascending / descending / disabled (3 states)
+- 🔎 **Column Filtering** - Text (contains, equals, starts/ends with) and Numeric (=, ≠, >, <, ≥, ≤) operators
+- 📂 **Grouping** - Multi-column hierarchical group structure (expand/collapse)
+- 📄 **Pagination** - 10/20/50/100 records, page navigation
+- 📈 **Summary Rows** - Sum, Average, Min, Max, Count (footer)
+- 📤 **Excel Export** - Formatted (number/date/currency) .xlsx output
+- 🎨 **Full Tailwind** - Dark mode, responsive, customizable styles
+- ⌨️ **TypeScript** - Full type support
+- 📦 **Tree-shaking** - Only used parts are included in the bundle
+- 🪟 **Built-in Modal Forms** - New record, edit, delete confirmation modals
+- 👁️ **Detail / Master-Detail** - Row-based detail modal (opens with eye icon, data fetched via `onDetailFetch`)
+- ✅ **Form Validation** - Simple function-based validation
+- 📝 **Rich Form Fields** - Text, number, select, textarea, date, checkbox, email, password
 
-## Kurulum
+## Installation
 
 ```bash
-```npm i portal-datatable@1.1.0-stage.2
+npm i portal-datatable@1.1.0-stage.2
+```
 
-> **Peer Dependencies** (projenizde zaten olmalı):
+> **Peer Dependencies** (must already be in your project):
 > - `react` >= 18
 > - `react-dom` >= 18
 
-### Tailwind Konfigürasyonu
+### Tailwind Configuration
 
-`tailwind.config.js` dosyanıza `portal-datatable` kaynaklarını ekleyin:
+Add `portal-datatable` sources to your `tailwind.config.js`:
 
 ```js
 // tailwind.config.js
 export default {
   content: [
     "./src/**/*.{js,ts,jsx,tsx}",
-    "./node_modules/portal-datatable/src/**/*.{js,ts,jsx,tsx}"  // ← BU SATIRI EKLEYİN
+    "./node_modules/portal-datatable/src/**/*.{js,ts,jsx,tsx}"  // ← ADD THIS LINE
   ],
   // ...
 }
 ```
 
-CSS dosyanızda Tailwind importları olduğundan emin olun:
+Make sure Tailwind imports exist in your CSS file:
 ```css
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 ```
 
-## Hızlı Başlangıç
+## Quick Start
 
-### Modal Editing ile (Yeni - Önerilen)
+### With Modal Editing (New - Recommended)
 
 ```tsx
 import { DataTable, type TableColumn } from 'portal-datatable'
 
-// 1. Kolon tanımı (editType ile form alanı tipi belirtin)
+// 1. Column definition (specify form field type with editType)
 const columns: TableColumn[] = [
-  { key: 'name', label: 'Ad', editType: 'text', required: true },
-  { key: 'email', label: 'E-posta', editType: 'email', required: true },
-  { key: 'role', label: 'Rol', editType: 'select', options: [
+  { key: 'name', label: 'Name', editType: 'text', required: true },
+  { key: 'email', label: 'E-mail', editType: 'email', required: true },
+  { key: 'role', label: 'Role', editType: 'select', options: [
     { label: 'Admin', value: 'admin' },
     { label: 'User', value: 'user' },
     { label: 'Editor', value: 'editor' }
   ]},
-  { key: 'birthDate', label: 'Doğum Tarihi', editType: 'date' },
-  { key: 'active', label: 'Aktif', editType: 'checkbox' },
-  { key: 'notes', label: 'Notlar', editType: 'textarea' },
+  { key: 'birthDate', label: 'Birth Date', editType: 'date' },
+  { key: 'active', label: 'Active', editType: 'checkbox' },
+  { key: 'notes', label: 'Notes', editType: 'textarea' },
 ]
 
-// 2. Veri
+// 2. Data
 const data = [
-  { id: 1, name: 'Ahmet', email: 'ahmet@example.com', role: 'admin', birthDate: '1990-01-15', active: true, notes: 'Not 1' },
-  { id: 2, name: 'Ayşe', email: 'ayse@example.com', role: 'user', birthDate: '1995-03-22', active: true, notes: 'Not 2' },
+  { id: 1, name: 'Ahmet', email: 'ahmet@example.com', role: 'admin', birthDate: '1990-01-15', active: true, notes: 'Note 1' },
+  { id: 2, name: 'Ayşe', email: 'ayse@example.com', role: 'user', birthDate: '1995-03-22', active: true, notes: 'Note 2' },
 ]
 
-// 3. Bileşen - Modal editing aktif
+// 3. Component - Modal editing active
 export function UserList() {
   return (
     <DataTable
       columns={columns}
       data={data}
-      title="Kullanıcı Yönetimi"
-      description="Kullanıcıları listeleyin, ekleyin, düzenleyin ve silin."
+      title="User Management"
+      description="List, add, edit and delete users."
       enableSorting={true}
       enableFiltering={true}
       enableGrouping={true}
       enablePagination={true}
       enableExcelExport={true}
       showHeader={true}
-      editMode="modal"                    // Modal editing aktif
-      onSave={async (values) => await api.createUser(values)}     // Yeni kayıt
-      onUpdate={async (values) => await api.updateUser(values)}   // Düzenleme
-      onDelete={async (id) => await api.deleteUser(id)}           // Silme
+      editMode="modal"                    // Modal editing active
+      onSave={async (values) => await api.createUser(values)}     // New record
+      onUpdate={async (values) => await api.updateUser(values)}   // Update
+      onDelete={async (id) => await api.deleteUser(id)}           // Delete
       modalConfig={{ 
-        createTitle: 'Yeni Kullanıcı', 
-        editTitle: 'Kullanıcıyı Düzenle',
+        createTitle: 'New User', 
+        editTitle: 'Edit User',
         width: 'lg' 
       }}
     />
@@ -104,29 +106,29 @@ export function UserList() {
 }
 ```
 
-### Manuel Actions Kolonu ile (Eski Yöntem - Hala Desteklenir)
+### With Manual Actions Column (Old Method - Still Supported)
 
 ```tsx
 import { DataTable, type TableColumn } from 'portal-datatable'
 import { Edit, Trash2 } from 'lucide-react'
 
 const columns: TableColumn[] = [
-  { key: 'StokKodu', label: 'Stok Kodu', width: 'w-[120px]', align: 'left' },
-  { key: 'StokAdi', label: 'Stok Adı', width: 'w-auto', align: 'left' },
+  { key: 'StokKodu', label: 'Stok Code', width: 'w-[120px]', align: 'left' },
+  { key: 'StokAdi', label: 'Stok Name', width: 'w-auto', align: 'left' },
   { key: 'PaletM2', label: 'Palet M2', width: 'w-[100px]', align: 'right', format: 'number' },
-  { key: 'PaletMiktar', label: 'Miktar', width: 'w-[100px]', align: 'right', format: 'number' },
+  { key: 'PaletMiktar', label: 'Quantity', width: 'w-[100px]', align: 'right', format: 'number' },
   {
     key: 'actions',
-    label: 'İşlemler',
+    label: 'Actions',
     width: 'w-[140px]',
     align: 'center',
     actions: (row) => (
       <div className="flex gap-2 justify-center">
         <button className="text-indigo-600 hover:text-indigo-800" onClick={() => edit(row)}>
-          <Edit size={14} /> Düzenle
+          <Edit size={14} /> Edit
         </button>
         <button className="text-red-600 hover:text-red-800" onClick={() => deleteRow(row.Id)}>
-          <Trash2 size={14} /> Sil
+          <Trash2 size={14} /> Delete
         </button>
       </div>
     )
@@ -143,103 +145,106 @@ export function StokListesi() {
     <DataTable
       columns={columns}
       data={data}
-      title="Stok Yönetimi"
-      description="Stok kartlarını listeleyin, ekleyin, güncelleyin ve silin."
+      title="Stok Management"
+      description="List, add, update and delete stock cards."
       enableSorting={true}
       enableFiltering={true}
       enableGrouping={true}
       enablePagination={true}
       enableExcelExport={true}
       showHeader={true}
-      onReload={() => console.log('Yenile')}
-      onAdd={() => console.log('Yeni kayıt')}
-      addButtonLabel="Yeni Stok"
+      onReload={() => console.log('Refresh')}
+      onAdd={() => console.log('New record')}
+      addButtonLabel="New Stok"
     />
   )
 }
 ```
 
-## API Referansı
+## API Reference
 
 ### `<DataTable>` Props
 
-| Prop | Tip | Varsayılan | Açıklama |
-|------|-----|------------|----------|
-| `columns` | `TableColumn[]` | **Zorunlu** | Kolon tanımları |
-| `data` | `TableData[]` | **Zorunlu** | Tablo verisi (objeler dizisi) |
-| `isLoading` | `boolean` | `false` | Yüklenme durumu |
-| `error` | `string` | `undefined` | Hata mesajı |
-| `onReload` | `() => void` | - | Yenile butonu callback'i |
-| `onAdd` | `() => void` | - | Yeni kayıt butonu callback'i (eski yöntem) |
-| `addButtonLabel` | `string` | `'Yeni Kayıt'` | Ekle butonu metni |
-| `enableSorting` | `boolean` | `true` | Sıralama aktif/pasif |
-| `enableFiltering` | `boolean` | `true` | Filtreleme aktif/pasif |
-| `enableGrouping` | `boolean` | `false` | Gruplama aktif/pasif |
-| `initialGroupingKeys` | `string[]` | `[]` | Başlangıçta gruplanacak kolonlar |
-| `enablePagination` | `boolean` | `true` | Sayfalama aktif/pasif |
-| `enableExcelExport` | `boolean` | `false` | Excel export butonu |
-| `showHeader` | `boolean` | `false` | Başlık/toolbar göster |
-| `title` | `string` | - | Toolbar başlığı |
-| `description` | `string` | - | Toolbar açıklaması |
-| `globalSearchPlaceholder` | `string` | `'Tabloda hızlı ara...'` | Arama input placeholder |
-| `detailColumns` | `TableColumn[]` | - | Detay satırı kolonları (görünüm butonu ile) |
-| `editMode` | `'modal' \| 'inline' \| 'none'` | `'none'` | **Yeni** Düzenleme modu: modal, inline veya kapalı |
-| `onSave` | `(data: TableData) => Promise<void>` | - | **Yeni** Yeni kayıt oluşturma callback'i |
-| `onUpdate` | `(data: TableData) => Promise<void>` | - | **Yeni** Kayıt güncelleme callback'i |
-| `onDelete` | `(id: string \| number) => Promise<void>` | - | **Yeni** Kayıt silme callback'i |
-| `modalConfig` | `ModalConfig` | - | **Yeni** Modal yapılandırması |
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `columns` | `TableColumn[]` | **Required** | Column definitions |
+| `data` | `TableData[]` | **Required** | Table data (array of objects) |
+| `isLoading` | `boolean` | `false` | Loading state |
+| `error` | `string` | `undefined` | Error message |
+| `onReload` | `() => void` | - | Reload button callback |
+| `onAdd` | `() => void` | - | New record button callback (old method) |
+| `addButtonLabel` | `string` | `'New Record'` | Add button text |
+| `enableSorting` | `boolean` | `true` | Sorting active/inactive |
+| `enableFiltering` | `boolean` | `true` | Filtering active/inactive |
+| `enableGrouping` | `boolean` | `false` | Grouping active/inactive |
+| `initialGroupingKeys` | `string[]` | `[]` | Columns to group by initially |
+| `enablePagination` | `boolean` | `true` | Pagination active/inactive |
+| `enableExcelExport` | `boolean` | `false` | Excel export button |
+| `showHeader` | `boolean` | `false` | Show title/toolbar |
+| `title` | `string` | - | Toolbar title |
+| `description` | `string` | - | Toolbar description |
+| `globalSearchPlaceholder` | `string` | `'Search quickly in table...'` | Search input placeholder |
+| `detailColumns` | `TableColumn[]` | - | Detail row columns (shown with view button) |
+| `detailEndpoint` | `string` | - | Detail endpoint (for API compatibility, e.g. `'stokdetail'`) |
+| `detailKey` | `string` | - | Key column used for detail on master row (e.g. `'stok_Kodu'`) |
+| `onDetailFetch` | `(id: string \| number) => Promise<any[]>` | - | Callback that fetches detail data (provided by consuming app, e.g. `id => apiService.fetchData('stokdetail/' + id)`) |
+| `editMode` | `'modal' \| 'inline' \| 'none'` | `'none'` | **New** Editing mode: modal, inline or disabled |
+| `onSave` | `(data: TableData) => Promise<void>` | - | **New** New record creation callback |
+| `onUpdate` | `(data: TableData) => Promise<void>` | - | **New** Record update callback |
+| `onDelete` | `(id: string \| number) => Promise<void>` | - | **New** Record delete callback |
+| `modalConfig` | `ModalConfig` | - | **New** Modal configuration |
 
-### `ModalConfig` Tipi
+### `ModalConfig` Type
 
 ```ts
 interface ModalConfig {
-  createTitle?: string      // Yeni kayıt modal başlığı
-  editTitle?: string        // Düzenleme modal başlığı
-  width?: 'sm' | 'md' | 'lg' | 'xl'  // Modal genişliği (default: 'lg')
+  createTitle?: string      // New record modal title
+  editTitle?: string        // Edit modal title
+  width?: 'sm' | 'md' | 'lg' | 'xl'  // Modal width (default: 'lg')
 }
 ```
 
-### `TableColumn` Tipi (Güncellendi)
+### `TableColumn` Type (Updated)
 
 ```ts
 interface TableColumn {
-  key: string                                    // Veri objesindeki alan adı
-  label: string                                  // Başlık metni
-  width?: string                                 // Tailwind width class (örn: 'w-[120px]', 'w-auto')
-  align?: 'left' | 'right' | 'center'            // Hücre hizalama
-  headerAlign?: 'left' | 'right' | 'center'      // Başlık hizalama
-  format?: 'number' | 'currency' | 'date'        // Excel export formatı
-  aggregate?: 'count' | 'sum' | 'avg' | 'min' | 'max'  // Footer özeti
-  className?: string                             // Hücreye ek class
-  sortable?: boolean                             // Bu kolon sıralanabilir mi?
-  filterable?: boolean                           // Bu kolon filtrelenebilir mi?
-  groupable?: boolean                            // Bu kolona göre gruplanabilir mi?
-  render?: (row: TableData, level?: number) => React.ReactNode  // Özel render
-  actions?: (row: TableData) => React.ReactNode  // İşlem butonları (eski yöntem)
+  key: string                                    // Field name in the data object
+  label: string                                  // Header text
+  width?: string                                 // Tailwind width class (e.g. 'w-[120px]', 'w-auto')
+  align?: 'left' | 'right' | 'center'            // Cell alignment
+  headerAlign?: 'left' | 'right' | 'center'      // Header alignment
+  format?: 'number' | 'currency' | 'date'        // Excel export format
+  aggregate?: 'count' | 'sum' | 'avg' | 'min' | 'max'  // Footer summary
+  className?: string                             // Extra class for cell
+  sortable?: boolean                             // Is this column sortable?
+  filterable?: boolean                           // Is this column filterable?
+  groupable?: boolean                            // Can group by this column?
+  render?: (row: TableData, level?: number) => React.ReactNode  // Custom render
+  actions?: (row: TableData) => React.ReactNode  // Action buttons (old method)
   
-  // --- YENİ: Form/Editing Alanları ---
+  // --- NEW: Form/Editing Fields ---
   editType?: 'text' | 'number' | 'select' | 'textarea' | 'date' | 'checkbox' | 'email' | 'password'
-  required?: boolean                             // Zorunlu alan mu?
-  validation?: (value: any, row?: TableData) => string | undefined  // Custom validasyon fonksiyonu
-  options?: { label: string; value: any }[]      // Select için seçenekler
-  editable?: boolean                             // Formda düzenlenebilir mi? (default: true)
-  hiddenInForm?: boolean                         // Formda gizle (default: false)
+  required?: boolean                             // Is field required?
+  validation?: (value: any, row?: TableData) => string | undefined  // Custom validation function
+  options?: { label: string; value: any }[]      // Select options
+  editable?: boolean                             // Editable in form? (default: true)
+  hiddenInForm?: boolean                         // Hide in form (default: false)
   placeholder?: string                           // Input placeholder
-  helpText?: string                              // Altında gösterilecek yardım metni
+  helpText?: string                              // Help text below
 }
 ```
 
 ### `useDataTable` Hook
 
-Manuel kontrol için hook'u doğrudan kullanabilirsiniz:
+You can use the hook directly for manual control:
 
 ```tsx
 import { useDataTable, type TableData } from 'portal-datatable'
 
 function CustomTable({ data }: { data: TableData[] }) {
-  const dt = useDataTable(data, ['Sehir']) // ['Sehir'] ile başlangıçta grupla
+  const dt = useDataTable(data, ['Sehir']) // ['Sehir'] to group initially
 
-  // dt içindekiler:
+  // dt contains:
   // - globalSearch, setGlobalSearch
   // - sortConfig, setSortConfig
   // - columnFilters, setColumnFilters
@@ -247,7 +252,7 @@ function CustomTable({ data }: { data: TableData[] }) {
   // - currentPage, setCurrentPage
   // - groupingKeys, setGroupingKeys
   // - filteredData, sortedData, groupedOrSortedData
-  // - displayData (sayfalanmış veri)
+  // - displayData (paginated data)
   // - totalItems, totalPages, indexOfFirstItem, indexOfLastItem
 
   return (
@@ -273,17 +278,17 @@ function CustomTable({ data }: { data: TableData[] }) {
 }
 ```
 
-### `useTableForm` Hook (Yeni)
+### `useTableForm` Hook (New)
 
-Form state yönetimi için kullanılabilir:
+Can be used for form state management:
 
 ```tsx
 import { useTableForm, type FormFieldConfig } from 'portal-datatable'
 
 const fields: FormFieldConfig[] = [
   { key: 'name', required: true },
-  { key: 'email', required: true, validation: (v) => v.includes('@') ? undefined : 'Geçersiz email' },
-  { key: 'age', validation: (v) => v >= 18 ? undefined : '18+ olmalı' },
+  { key: 'email', required: true, validation: (v) => v.includes('@') ? undefined : 'Invalid email' },
+  { key: 'age', validation: (v) => v >= 18 ? undefined : 'Must be 18+' },
 ]
 
 const form = useTableForm({
@@ -299,7 +304,7 @@ const form = useTableForm({
 // form.getFieldProps('name') -> { value, onChange, onBlur, error, 'aria-invalid' }
 ```
 
-### UI Bileşenleri (Yeni - Export Edilir)
+### UI Components (New - Exported)
 
 ```tsx
 import { 
@@ -309,29 +314,29 @@ import {
 
 // Button
 <Button variant="default | destructive | outline | secondary | ghost" size="sm | default | lg" loading={false}>
-  Buton
+  Button
 </Button>
 
 // Input
-<Input label="Ad" placeholder="Adınız" error={errors.name} required />
+<Input label="Name" placeholder="Your name" error={errors.name} required />
 
 // Select
-<Select label="Rol" options={[{label: 'Admin', value: 'admin'}]} placeholder="Seçiniz..." />
+<Select label="Role" options={[{label: 'Admin', value: 'admin'}]} placeholder="Select..." />
 
 // Textarea
-<Textarea label="Notlar" rows={4} />
+<Textarea label="Notes" rows={4} />
 
 // DateInput (native HTML5 date picker)
-<DateInput label="Doğum Tarihi" />
+<DateInput label="Birth Date" />
 
 // Checkbox
-<Checkbox label="Aktif" checked={true} onChange={...} />
+<Checkbox label="Active" checked={true} onChange={...} />
 
 // FormModal
 <FormModal 
   open={true} 
   onClose={...} 
-  title="Yeni Kayıt" 
+  title="New Record" 
   mode="create | edit" 
   width="lg"
   onSubmit={...}
@@ -344,61 +349,135 @@ import {
   open={true} 
   onClose={...} 
   onConfirm={...} 
-  title="Silme Onayı" 
-  message="Emin misiniz?" 
+  title="Delete Confirmation" 
+  message="Are you sure?" 
   variant="danger | warning | info"
 />
 ```
 
-## Veri Formatları
+## Data Formats
 
-### Sayı Formatı (`format: 'number'`)
-
-```ts
-{ key: 'Tutar', label: 'Tutar', format: 'number', align: 'right' }
-```
-- Binlik ayırıcı: `1,234.56`
-- Excel'de `#,##0.00` formatında çıkar
-
-### Para Birimi (`format: 'currency'`)
+### Number Format (`format: 'number'`)
 
 ```ts
-{ key: 'Fiyat', label: 'Fiyat', format: 'currency', align: 'right' }
+{ key: 'Tutar', label: 'Amount', format: 'number', align: 'right' }
 ```
-- Sayı formatı ile aynı, Excel'de para birimi formatında
+- Thousand separator: `1,234.56`
+- Exported as `#,##0.00` format in Excel
 
-### Tarih (`format: 'date'`)
+### Currency Format (`format: 'currency'`)
 
 ```ts
-{ key: 'Tarih', label: 'Tarih', format: 'date', align: 'center' }
+{ key: 'Fiyat', label: 'Price', format: 'currency', align: 'right' }
 ```
-- Girdi: ISO string (`'2024-01-15'`) veya `Date` objesi
-- Excel'de `dd/mm/yyyy` formatında çıkar
+- Same as number format, exported as currency format in Excel
 
-## Gruplama Kullanımı
+### Date (`format: 'date'`)
+
+```ts
+{ key: 'Tarih', label: 'Date', format: 'date', align: 'center' }
+```
+- Input: ISO string (`'2024-01-15'`) or `Date` object
+- Exported as `dd/mm/yyyy` format in Excel
+
+## Grouping Usage
 
 ```tsx
 <DataTable
   columns={columns}
   data={data}
   enableGrouping={true}
-  initialGroupingKeys={['Sehir', 'Ilce']}  // Önce Şehir, sonra İlçe
+  initialGroupingKeys={['Sehir', 'Ilce']}  // Group by City, then District
 />
 ```
 
-- Kullanıcı başlıktaki **🔗 Grupla** butonuyla kolon ekleyebilir
-- Gruplar açılıp kapanabilir (chevron ile)
-- Çok seviyeli hiyerarşi desteklenir
+- User can add columns via the **🔗 Group** button in the header
+- Groups can be expanded/collapsed (chevron)
+- Multi-level hierarchy supported
 
-## Filtreleme Operatörleri
+## Detail / Master-Detail Usage
 
-### Metin Kolonları
-- `contains` - İçerir
-- `equals` - Eşittir
-- `starts_with` - İle başlar
-- `ends_with` - İle biter
+You can open a separate detail modal for each row of a master table. An eye icon appears on the left of each row in the table; when clicked, the `detailKey` value is sent to the `onDetailFetch` callback and the returned data is displayed in a table using `detailColumns`.
 
-### Sayısal Kolonlar
+```tsx
+import { DataTable, type TableColumn } from 'portal-datatable'
+import { apiService } from '../services/apiService'
+
+const columns: TableColumn[] = [
+  { key: 'stok_Kodu', label: 'Product Code', width: 'w-[120px]', align: 'left' },
+  { key: 'stok_Adi', label: 'Product Name', width: 'w-auto', align: 'left' },
+  { key: 'toplam_Bakiye', label: 'Total Balance', width: 'w-[120px]', align: 'right', format: 'number' },
+]
+
+const detailColumns: TableColumn[] = [
+  { key: 'kalite', label: 'Quality', width: 'w-[100px]', align: 'left' },
+  { key: 'kalibre', label: 'Calibre', width: 'w-[100px]', align: 'left' },
+  { key: 'renk_Tonu', label: 'Tone', width: 'w-[100px]', align: 'left' },
+  { key: 'paletM2', label: 'Palet M2', width: 'w-[100px]', align: 'right', format: 'number' },
+  { key: 'palet_Miktar', label: 'Palet Count', width: 'w-[100px]', align: 'right', format: 'number' },
+  { key: 'toplam_Bakiye', label: 'Quantity', width: 'w-[120px]', align: 'right', format: 'number' },
+]
+
+export function StoklarPage() {
+  const [data, setData] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const loadData = async () => {
+    setLoading(true)
+    try {
+      const result = await apiService.fetchData('stoklar')
+      setData(Array.isArray(result) ? result : [])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { loadData() }, [])
+
+  return (
+    <DataTable
+      columns={columns}
+      data={data}
+      isLoading={loading}
+      title="Stock List"
+      description="Current stock list and details"
+      enableSorting={true}
+      enableFiltering={true}
+      enableGrouping={true}
+      enableExcelExport={true}
+      // Detail settings
+      detailColumns={detailColumns}
+      detailEndpoint="stokdetail"      // For API compatibility / documentation
+      detailKey="stok_Kodu"            // Key column on master row
+      onDetailFetch={(id) => apiService.fetchData(`stokdetail/${id}`)} // Actual data fetch
+    />
+  )
+}
+```
+
+**How it works:**
+1. User clicks the eye icon on a table row.
+2. The `id` is extracted from the `detailKey` value (e.g. `stok_Kodu`).
+3. `onDetailFetch(id)` is called (consuming app fetches data via `apiService`).
+4. The returned array is displayed in a modal table according to `detailColumns`.
+5. The detail table can be sorted by clicking column headers.
+
+> **Note:** The library is HTTP-agnostic; the data fetching layer such as `apiService` stays on the consuming app side and connects via the `onDetailFetch` prop.
+>
+> **Response format:** `onDetailFetch` can return responses in the following formats — all are supported:
+> - Array directly: `[{ kalite: 'A', ... }, ...]`
+> - Wrapped: `{ recordset: [...] }`, `{ data: [...] }`, `{ items: [...] }` or `{ results: [...] }`
+> - Single object: `{ kalite: 'A', ... }` (single-row detail)
+
+## Filtering Operators
+
+### Text Columns
+- `contains` - Contains
+- `equals` - Equals
+- `starts_with` - Starts with
+- `ends_with` - Ends with
+
+### Numeric Columns
 - `equals` - =
 - `not_equals` - ≠
 - `gt` - >
@@ -406,31 +485,31 @@ import {
 - `gte` - ≥
 - `lte` - ≤
 
-## Footer Özetleri (Aggregate)
+## Footer Summaries (Aggregate)
 
 ```ts
 const columns: TableColumn[] = [
-  { key: 'Adet', label: 'Adet', aggregate: 'sum', format: 'number' },
-  { key: 'Fiyat', label: 'Fiyat', aggregate: 'avg', format: 'currency' },
-  { key: 'Tarih', label: 'En Eski', aggregate: 'min', format: 'date' },
-  { key: 'StokKodu', label: 'Kayıt Sayısı', aggregate: 'count' },
+  { key: 'Adet', label: 'Count', aggregate: 'sum', format: 'number' },
+  { key: 'Fiyat', label: 'Price', aggregate: 'avg', format: 'currency' },
+  { key: 'Tarih', label: 'Oldest', aggregate: 'min', format: 'date' },
+  { key: 'StokKodu', label: 'Record Count', aggregate: 'count' },
 ]
 ```
 
-- `sum` - Toplam
-- `avg` - Ortalama
+- `sum` - Total
+- `avg` - Average
 - `min` - Minimum
 - `max` - Maximum
-- `count` - Kayıt sayısı
+- `count` - Record count
 
-## Özelleştirme
+## Customization
 
-### Hücre Render
+### Cell Render
 
 ```ts
 {
   key: 'Durum',
-  label: 'Durum',
+  label: 'Status',
   render: (row) => (
     <span className={row.Durum === 'Aktif' ? 'text-green-600' : 'text-red-600'}>
       {row.Durum}
@@ -439,85 +518,85 @@ const columns: TableColumn[] = [
 }
 ```
 
-### İşlem Kolonu (Eski Yöntem)
+### Actions Column (Old Method)
 
 ```ts
 {
   key: 'actions',
-  label: 'İşlemler',
+  label: 'Actions',
   width: 'w-[160px]',
   align: 'center',
   actions: (row) => (
     <div className="flex items-center justify-center gap-1">
       <Button variant="outline" size="sm" onClick={() => edit(row)}>
-        <Edit className="mr-1 h-3 w-3" /> Düzenle
+        <Edit className="mr-1 h-3 w-3" /> Edit
       </Button>
       <Button variant="destructive" size="sm" onClick={() => deleteRow(row.Id)}>
-        <Trash2 className="mr-1 h-3 w-3" /> Sil
+        <Trash2 className="mr-1 h-3 w-3" /> Delete
       </Button>
     </div>
   )
 }
 ```
 
-### Sütun Bazlı Özellikleri Kapatma
+### Disable Column Features Per Column
 
 ```ts
 {
   key: 'StokKodu',
-  label: 'Stok Kodu',
-  sortable: false,      // Bu kolon sıralanamaz
-  filterable: false,    // Bu kolon filtrelenemez
-  groupable: false      // Bu kolona göre gruplanamaz
+  label: 'Stok Code',
+  sortable: false,      // This column cannot be sorted
+  filterable: false,    // This column cannot be filtered
+  groupable: false      // Cannot group by this column
 }
 ```
 
-### Formda Kolon Gizleme / Düzenleme
+### Hide / Edit Column in Form
 
 ```ts
-// Formda görünmesin (sadece tabloda gösterilsin)
+// Do not show in form (only show in table)
 { key: 'internalId', label: 'Internal ID', hiddenInForm: true }
 
-// Formda düzenlenemesin (sadece okunabilir)
-{ key: 'createdAt', label: 'Oluşturma', editable: false, editType: 'date' }
+// Do not edit in form (read-only)
+{ key: 'createdAt', label: 'Created', editable: false, editType: 'date' }
 
-// Custom validasyon
+// Custom validation
 { 
   key: 'email', 
-  label: 'E-posta', 
+  label: 'E-mail', 
   editType: 'email', 
   required: true,
   validation: (value, row) => {
-    if (!value.includes('@')) return 'Geçersiz e-posta'
-    if (row?.role === 'admin' && !value.endsWith('@company.com')) return 'Admin şirket maili olmalı'
+    if (!value.includes('@')) return 'Invalid e-mail'
+    if (row?.role === 'admin' && !value.endsWith('@company.com')) return 'Admin must use company e-mail'
   }
 }
 ```
 
 ## Dark Mode
 
-Tailwind `dark:` prefix'i ile tam desteklenir. Projenizde `darkMode: 'class'` veya `darkMode: 'media'` ayarlıysa otomatik çalışır.
+Fully supported with Tailwind `dark:` prefix. Works automatically if your project has `darkMode: 'class'` or `darkMode: 'media'` configured.
 
-## Tarayıcı Desteği
+## Browser Support
 
 - Chrome/Edge 90+
 - Firefox 88+
 - Safari 14+
-- Modern mobil tarayıcılar
+- Modern mobile browsers
 
-## Bundle Boyutu
+## Bundle Size
 
-| Format | Boyut (gzipped) |
-|--------|-----------------|
-| ESM    | ~129 KB         |
-| CJS    | ~110 KB         |
+| Format | Size (gzipped) |
+|--------|----------------|
+| ESM    | ~129 KB        |
+| CJS    | ~110 KB        |
 
-> `xlsx` kütüphanesi bundle'a dahil edilir (~80 KB gzipped). Sadece `enableExcelExport` kullanıyorsanız yük eklenir.
-> Yeni modal/form bileşenleri ~15 KB ek yük getirir.
+> The `xlsx` library is included in the bundle (~80 KB gzipped). Load is added only if you use `enableExcelExport`.
+> New modal/form components add ~15 KB extra.
 
 ## TypeScript
 
-Paket tam TypeScript desteğiyle gelir. Tüm tipler export edilir:
+The package comes with full TypeScript support. All types are exported:
 
 ```ts
 import { 
@@ -545,37 +624,37 @@ import {
 } from 'portal-datatable'
 ```
 
-## Yaygın Sorunlar
+## Common Issues
 
-### Tailwind stilleri uygulanmıyor
-`tailwind.config.js` content dizinine `./node_modules/portal-datatable/src/**/*.{js,ts,jsx,tsx}` eklediğinizden emin olun.
+### Tailwind styles not applied
+Make sure `./node_modules/portal-datatable/src/**/*.{js,ts,jsx,tsx}` is added to the content array in `tailwind.config.js`.
 
-### `lucide-react` ikonlar görünmüyor
-`lucide-react` peer dependency olarak gereklidir. Projenize kurulu olmalı.
+### `lucide-react` icons not showing
+`lucide-react` is required as a peer dependency. It must be installed in your project.
 
-### Excel export çalışmıyor
-`enableExcelExport={true}` prop'unu geçtiğinizden emin olun. `xlsx` bundle'a dahil edilmiştir.
+### Excel export not working
+Make sure you passed the `enableExcelExport={true}` prop. `xlsx` is included in the bundle.
 
-### TypeScript hataları
-`"moduleResolution": "bundler"` veya `"moduleResolution": "node"` tsconfig.json'da ayarlı olmalı.
+### TypeScript errors
+`"moduleResolution": "bundler"` or `"moduleResolution": "node"` must be set in tsconfig.json.
 
-### Modal form validation çalışmıyor
-`editType`, `required`, `validation` alanlarını `TableColumn` tanımında doğru belirttiğinizden emin olun. `validation` fonksiyonu `string | undefined` dönmelidir (hata varsa string, yoksa undefined).
+### Modal form validation not working
+Make sure `editType`, `required`, `validation` fields are set correctly in the `TableColumn` definition. The `validation` function must return `string | undefined` (string if error, undefined if none).
 
-## Lisans
+## License
 
-MIT License - Serbest kullanım, değiştirme ve dağıtım.
+MIT License - Free to use, modify and distribute.
 
 ---
 
-## Katkıda Bulunma
+## Contributing
 
-1. Fork yapın
-2. Feature branch oluşturun (`git checkout -b feature/yeni-ozellik`)
-3. Değişikliklerinizi commit edin (`git commit -am 'Yeni özellik eklendi'`)
-4. Push yapın (`git push origin feature/yeni-ozellik`)
-5. Pull Request açın
+1. Fork it
+2. Create feature branch (`git checkout -b feature/new-feature`)
+3. Commit your changes (`git commit -am 'New feature added'`)
+4. Push (`git push origin feature/new-feature`)
+5. Open Pull Request
 
-## Destek
+## Support
 
-Sorularınız için Issue açabilir veya mevcut issue'ları inceleyebilirsiniz.
+You can open an Issue for your questions or review existing issues.

@@ -4,7 +4,7 @@ import { resolve } from 'path'
 
 const projectRoot = resolve(process.cwd())
 const distPath = resolve(projectRoot, 'dist')
-const vitePath = resolve(projectRoot, 'node_modules', '.bin', 'vite.cmd')
+const vitePath = resolve(projectRoot, 'node_modules', '.bin', 'vite')
 
 console.log('Project root:', projectRoot)
 

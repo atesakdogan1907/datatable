@@ -2,5 +2,5 @@ export { DataTable, FilterPopup, FormModal, ConfirmModal, Button, Input, Select,
 export { useDataTable } from './hooks/useDataTable'
 export { useTableForm, type UseTableFormReturn, type UseTableFormOptions, type FormFieldConfig } from './hooks/useTableForm'
 export type { TableColumn, TableData, ColumnFilter, FilterOperator, EditType, SelectOption, EditMode, ModalConfig } from './types/table'
-export { getCellValue } from './utils/DataHelpers'
+export { getCellValue, formatValue } from './utils/DataHelpers'
 export { cn } from './lib/utils'

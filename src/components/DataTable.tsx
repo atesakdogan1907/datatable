@@ -2,10 +2,10 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import type { TableColumn, TableData, EditMode, ModalConfig } from '../types/table'
 import { useDataTable } from '../hooks/useDataTable'
 import FilterPopup from './FilterPopup'
-import { getCellValue } from '../utils/DataHelpers'
+import { getCellValue, formatValue } from '../utils/DataHelpers'
 import * as XLSX from 'xlsx'
 import {
-  Search, Loader2,
+  Search, Loader2, Package,
   ArrowUpDown, Filter, ChevronDown, Layers, ArrowUp, ArrowDown,
   Download, Database, RefreshCw, Eye, Plus,
   ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight,
@@ -30,6 +30,7 @@ interface GroupRowProps {
   dt: ReturnType<typeof useDataTable>
   toggleGroup: (id: string) => void
   isColumnNumeric: (key: string) => boolean
+  onDetailClick?: (row: TableData) => void
 }
 
 const GroupRow: React.FC<GroupRowProps> = ({
@@ -41,6 +42,7 @@ const GroupRow: React.FC<GroupRowProps> = ({
   dt,
   toggleGroup,
   isColumnNumeric,
+  onDetailClick,
 }) => {
   const isExpanded = expandedGroups.has(item.id)
   const groupColumn = columns.find(c => c.key === item.groupKey)
@@ -66,7 +68,7 @@ const GroupRow: React.FC<GroupRowProps> = ({
       {isExpanded && item.children.map((child: any) => (
         child.isGroup
           ? <GroupRow key={child.id} item={child} level={level + 1} columns={columns} detailColumns={detailColumns} expandedGroups={expandedGroups} dt={dt} toggleGroup={toggleGroup} isColumnNumeric={isColumnNumeric} />
-          : <DataRow key={child.id || child.Id} item={child} level={level + 1} columns={columns} detailColumns={detailColumns} dt={dt} isColumnNumeric={isColumnNumeric} />
+          : <DataRow key={child.id || child.Id} item={child} level={level + 1} columns={columns} detailColumns={detailColumns} dt={dt} isColumnNumeric={isColumnNumeric} onDetailClick={onDetailClick} />
       ))}
     </React.Fragment>
   )
@@ -81,10 +83,11 @@ interface DataRowProps {
   isColumnNumeric: (key: string) => boolean
   onEdit?: (row: TableData) => void
   onDelete?: (row: TableData) => void
+  onDetailClick?: (row: TableData) => void
   editMode?: EditMode
 }
 
-const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, dt, isColumnNumeric, onEdit, onDelete, editMode }) => {
+const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, dt, isColumnNumeric, onEdit, onDelete, onDetailClick, editMode }) => {
   let calculatedPaddingLeft = 16
   if (level > 0) {
     calculatedPaddingLeft += level * 20
@@ -96,7 +99,7 @@ const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, 
     <tr key={item.id || item.Id} className="hover:bg-indigo-50/30 dark:hover:bg-slate-700/30 transition-colors group text-slate-600 dark:text-slate-300">
       {detailColumns && (
         <td className="px-4 py-3 whitespace-nowrap overflow-hidden text-ellipsis w-10">
-          <button onClick={(e) => { e.stopPropagation(); }} className="p-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-lg hover:bg-indigo-600 hover:text-white transition-all shadow-sm hover:shadow-indigo-200 dark:hover:shadow-none cursor-pointer">
+          <button onClick={(e) => { e.stopPropagation(); onDetailClick?.(item); }} className="p-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-lg hover:bg-indigo-600 hover:text-white transition-all shadow-sm hover:shadow-indigo-200 dark:hover:shadow-none cursor-pointer">
             <Eye size={12} />
           </button>
         </td>
@@ -162,6 +165,9 @@ interface DataTableProps {
   title?: string
   description?: string
   detailColumns?: TableColumn[]
+  detailEndpoint?: string
+  detailKey?: string
+  onDetailFetch?: (id: string | number) => Promise<any[]>
   editMode?: EditMode
   onSave?: (data: TableData) => Promise<void>
   onUpdate?: (data: TableData) => Promise<void>
@@ -188,6 +194,8 @@ const DataTable: React.FC<DataTableProps> = ({
   description,
   globalSearchPlaceholder = "Tabloda hızlı ara...",
   detailColumns,
+  detailKey,
+  onDetailFetch,
   editMode = 'none',
   onSave,
   onUpdate,
@@ -201,6 +209,11 @@ const DataTable: React.FC<DataTableProps> = ({
   const [editingRow, setEditingRow] = useState<TableData | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deletingRow, setDeletingRow] = useState<TableData | null>(null)
+  const [detailData, setDetailData] = useState<any[] | null>(null)
+  const [isDetailLoading, setIsDetailLoading] = useState(false)
+  const [isDetailVisible, setIsDetailVisible] = useState(false)
+  const [detailSortConfig, setDetailSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' | null }>({ key: '', direction: null })
+  const [selectedRow, setSelectedRow] = useState<TableData | null>(null)
 
   const dt = useDataTable(data, initialGroupingKeys)
 
@@ -259,6 +272,12 @@ const DataTable: React.FC<DataTableProps> = ({
     }
   }, [editingRow, showEditModal, showCreateModal, getInitialValues])
 
+  useEffect(() => {
+    if (detailColumns && !onDetailFetch) {
+      console.warn("[portal-datatable] detailColumns belirtilmiş ancak onDetailFetch prop'u verilmedi. Detay verisi çekilmeyecek.")
+    }
+  }, [detailColumns, onDetailFetch])
+
   const aggregates = useMemo(() => {
     const hasAggregates = columns.some(col => col.aggregate)
     if (!hasAggregates || !dt.groupedOrSortedData) return null
@@ -316,6 +335,64 @@ const DataTable: React.FC<DataTableProps> = ({
       return newExpanded
     })
   }
+
+  const handleDetailClick = async (row: TableData) => {
+    if (!detailKey) return
+    const id = getCellValue(row, detailKey)
+    if (!id) return
+
+    setSelectedRow(row)
+    setIsDetailVisible(true)
+    setIsDetailLoading(true)
+    setDetailData(null)
+    setDetailSortConfig({ key: '', direction: null })
+
+    if (onDetailFetch) {
+      try {
+        const result = await onDetailFetch(id)
+        const normalized = normalizeDetailResult(result)
+        setDetailData(Array.isArray(normalized) ? normalized : (normalized ? [normalized] : []))
+      } catch (err) {
+        console.error("Detail load error:", err)
+      } finally {
+        setIsDetailLoading(false)
+      }
+    } else {
+      setIsDetailLoading(false)
+    }
+  }
+
+  const normalizeDetailResult = (result: any): any[] | any => {
+    if (!result) return []
+    if (Array.isArray(result)) return result
+    if (result.recordset && Array.isArray(result.recordset)) return result.recordset
+    if (result.data && Array.isArray(result.data)) return result.data
+    if (result.items && Array.isArray(result.items)) return result.items
+    if (result.results && Array.isArray(result.results)) return result.results
+    return result
+  }
+
+  const requestDetailSort = (key: string) => {
+    setDetailSortConfig(prev => {
+      if (prev.key === key) {
+        if (prev.direction === 'asc') return { key, direction: 'desc' }
+        return { key, direction: null }
+      }
+      return { key, direction: 'asc' }
+    })
+  }
+
+  const sortedDetailData = useMemo(() => {
+    if (!detailData) return []
+    if (!detailSortConfig.key || !detailSortConfig.direction) return detailData
+    return [...detailData].sort((a, b) => {
+      const aVal = getCellValue(a, detailSortConfig.key)
+      const bVal = getCellValue(b, detailSortConfig.key)
+      if (aVal < bVal) return detailSortConfig.direction === 'asc' ? -1 : 1
+      if (aVal > bVal) return detailSortConfig.direction === 'asc' ? 1 : -1
+      return 0
+    })
+  }, [detailData, detailSortConfig])
 
   const trToEn = (str: string) => {
     return str
@@ -789,6 +866,7 @@ const DataTable: React.FC<DataTableProps> = ({
                           dt={dt}
                           toggleGroup={toggleGroup}
                           isColumnNumeric={isColumnNumeric}
+                          onDetailClick={handleDetailClick}
                         />
                       )
                     }
@@ -803,6 +881,7 @@ const DataTable: React.FC<DataTableProps> = ({
                         isColumnNumeric={isColumnNumeric}
                         onEdit={handleEditClick}
                         onDelete={handleDeleteClick}
+                        onDetailClick={handleDetailClick}
                         editMode={editMode}
                       />
                     )
@@ -891,6 +970,78 @@ const DataTable: React.FC<DataTableProps> = ({
         cancelLabel="İptal"
         variant="danger"
       />
+
+      {isDetailVisible && (
+        <div className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-10 bg-slate-900/40 backdrop-blur-sm transition-all" onClick={() => setIsDetailVisible(false)}>
+          <div className="bg-white dark:bg-slate-800 rounded-3xl max-w-[95vw] min-w-[560px] shadow-2xl overflow-hidden animate-scale-up relative border border-white/20 dark:border-slate-700" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="p-2 rounded-xl shrink-0 bg-slate-100 text-slate-500 dark:bg-slate-700/30 dark:text-slate-400">
+                  <Package size={20} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-xl font-semibold text-slate-900 dark:text-white truncate">{title ? `${title} Detayı` : 'Kayıt Detayı'}</h3>
+                  {detailKey && selectedRow && (
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                      {getCellValue(selectedRow, detailKey)}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button onClick={() => setIsDetailVisible(false)} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-300 shrink-0 cursor-pointer" aria-label="Kapat">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-0 overflow-hidden flex flex-col">
+              {isDetailLoading ? (
+                <div className="p-12 flex flex-col items-center justify-center">
+                  <Loader2 className="animate-spin text-indigo-500 dark:text-indigo-400 mb-4" size={32} />
+                  <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Yükleniyor...</p>
+                </div>
+              ) : (
+                <div className="max-h-[380px] overflow-auto">
+                    <table className="w-full text-left border-collapse table-fixed">
+                    <thead className="bg-slate-50 dark:bg-slate-700 sticky top-0 z-10 shadow-sm">
+                      <tr>
+                        {detailColumns?.map((col) => (
+                          <th key={col.key} className={`p-4 text-[10px] font-black text-slate-400 dark:text-slate-300 uppercase tracking-widest cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-600 group whitespace-nowrap overflow-hidden text-ellipsis ${col.align === 'right' ? 'text-right' : 'text-left'}`} onClick={() => requestDetailSort(col.key)}>
+                            <div className={`flex items-center gap-1 ${col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
+                              {col.label}
+                              {detailSortConfig.key === col.key ? (
+                                detailSortConfig.direction === 'asc' ? <ArrowUp size={12} className="text-indigo-600 dark:text-indigo-400" /> : <ArrowDown size={12} className="text-indigo-600 dark:text-indigo-400" />
+                              ) : (
+                                <ArrowUpDown size={12} className="opacity-30 group-hover:opacity-100" />
+                              )}
+                            </div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
+                      {sortedDetailData.map((item, idx) => (
+                        <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
+                          {detailColumns?.map(col => (
+                            <td key={col.key} className={`px-4 py-3 text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap overflow-hidden text-ellipsis ${col.align === 'right' ? 'text-right' : 'text-left'}`}>
+                              {col.render ? col.render(item) : formatValue(getCellValue(item, col.key), col.format)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="p-6 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700">
+              <button onClick={() => setIsDetailVisible(false)} className="w-full py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-bold rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-xs uppercase tracking-wider">
+                Kapat
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
