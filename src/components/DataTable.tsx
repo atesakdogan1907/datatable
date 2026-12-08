@@ -21,6 +21,12 @@ import { DateInput } from './ui/DateInput'
 import { Checkbox } from './ui/Checkbox'
 import { useTableForm, type FormFieldConfig } from '../hooks/useTableForm'
 
+const normalizeWidth = (width?: string, isModal = false): string => {
+  if (!width) return isModal ? 'w-48' : 'w-auto'
+  if (width.startsWith('w-')) return width
+  return `w-[${width}]`
+}
+
 interface GroupRowProps {
   item: any
   level: number
@@ -109,7 +115,7 @@ const DataRow: React.FC<DataRowProps> = ({ item, level, columns, detailColumns, 
         const numericCol = isColumnNumeric(col.key)
 
         return (
-          <td key={col.key} className={`pr-4 py-3 whitespace-nowrap overflow-hidden text-ellipsis ${col.width || 'w-auto'} ${col.align ? `text-${col.align}` : (numericCol ? 'text-right' : 'text-left')}`} style={{ paddingLeft: `${calculatedPaddingLeft}px` }}>
+          <td key={col.key} className={`pr-4 py-3 whitespace-nowrap overflow-hidden text-ellipsis ${normalizeWidth(col.width)} ${col.align ? `text-${col.align}` : (numericCol ? 'text-right' : 'text-left')}`} style={{ paddingLeft: `${calculatedPaddingLeft}px` }}>
             <span className={`text-[12px] font-medium ${dt.columnFilters[col.key] ? 'text-indigo-700 dark:text-indigo-300 font-bold' : ''} ${col.className || ''}`}>
               {col.actions ? col.actions(item) : (col.render ? col.render(item, level) : (cellVal === null || cellVal === undefined || cellVal === '' ? '-' : String(cellVal)))}
             </span>
@@ -765,7 +771,7 @@ const DataTable: React.FC<DataTableProps> = ({
                   const isGroupable = isActionsColumn ? false : ((col as any).groupable !== undefined ? (col as any).groupable : enableGrouping)
 
                   return (
-                    <th key={col.key} className={`relative px-4 h-12 items-center whitespace-nowrap overflow-visible group ${col.width || 'w-auto'} text-${headerAlign} ${isGrouped ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300' : ''}`}>
+                    <th key={col.key} className={`relative px-4 h-12 items-center whitespace-nowrap overflow-visible group ${normalizeWidth(col.width)} text-${headerAlign} ${isGrouped ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300' : ''}`}>
                       <div className={`flex items-center gap-2 ${headerAlign === 'right' ? 'justify-end' : (headerAlign === 'center' ? 'justify-center' : 'justify-start')}`}>
                         <button
                           className={`flex items-center gap-2 text-[10px] font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider transition-all active:scale-95 ${numeric ? 'flex-row-reverse' : ''} ${isSortable ? 'hover:text-indigo-700 dark:hover:text-indigo-400' : 'cursor-default'} ${isGrouped ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-300'}`}
@@ -899,7 +905,7 @@ const DataTable: React.FC<DataTableProps> = ({
                 <tr>
                   {detailColumns && <td></td>}
                   {columns.map((col, idx) => (
-                    <td key={col.key} className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : (col.align === 'center' ? 'text-center' : 'text-left')} ${col.className || ''}`}>
+                    <td key={col.key} className={`px-4 py-3 ${normalizeWidth(col.width)} ${col.align === 'right' ? 'text-right' : (col.align === 'center' ? 'text-center' : 'text-left')} ${col.className || ''}`}>
                       {col.aggregate ? (
                         <div className="flex flex-col">
                           <span className="text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-normal">{col.aggregate === 'sum' ? 'TOPLAM' : col.aggregate === 'avg' ? 'ORT' : col.aggregate}</span>
@@ -973,7 +979,7 @@ const DataTable: React.FC<DataTableProps> = ({
 
       {isDetailVisible && (
         <div className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-10 bg-slate-900/40 backdrop-blur-sm transition-all" onClick={() => setIsDetailVisible(false)}>
-          <div className="bg-white dark:bg-slate-800 rounded-3xl max-w-[95vw] min-w-[560px] shadow-2xl overflow-hidden animate-scale-up relative border border-white/20 dark:border-slate-700" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-slate-800 rounded-3xl max-w-[95vw] shadow-2xl overflow-hidden animate-scale-up relative border border-white/20 dark:border-slate-700 w-fit" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4 mb-6">
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <div className="p-2 rounded-xl shrink-0 bg-slate-100 text-slate-500 dark:bg-slate-700/30 dark:text-slate-400">
@@ -1001,11 +1007,11 @@ const DataTable: React.FC<DataTableProps> = ({
                 </div>
               ) : (
                 <div className="max-h-[380px] overflow-auto">
-                    <table className="w-full text-left border-collapse table-fixed">
+                    <table className="w-fit text-left border-collapse">
                     <thead className="bg-slate-50 dark:bg-slate-700 sticky top-0 z-10 shadow-sm">
                       <tr>
                         {detailColumns?.map((col) => (
-                          <th key={col.key} className={`p-4 text-[10px] font-black text-slate-400 dark:text-slate-300 uppercase tracking-widest cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-600 group whitespace-nowrap overflow-hidden text-ellipsis ${col.align === 'right' ? 'text-right' : 'text-left'}`} onClick={() => requestDetailSort(col.key)}>
+                          <th key={col.key} className={`p-4 text-[10px] font-black text-slate-400 dark:text-slate-300 uppercase tracking-widest cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-600 group whitespace-nowrap overflow-hidden text-ellipsis ${normalizeWidth(col.width)} ${col.align === 'right' ? 'text-right' : 'text-left'}`} onClick={() => requestDetailSort(col.key)}>
                             <div className={`flex items-center gap-1 ${col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
                               {col.label}
                               {detailSortConfig.key === col.key ? (
@@ -1022,7 +1028,7 @@ const DataTable: React.FC<DataTableProps> = ({
                       {sortedDetailData.map((item, idx) => (
                         <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
                           {detailColumns?.map(col => (
-                            <td key={col.key} className={`px-4 py-3 text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap overflow-hidden text-ellipsis ${col.align === 'right' ? 'text-right' : 'text-left'}`}>
+                            <td key={col.key} className={`px-4 py-3 text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap overflow-hidden text-ellipsis ${normalizeWidth(col.width)} ${col.align === 'right' ? 'text-right' : 'text-left'}`}>
                               {col.render ? col.render(item) : formatValue(getCellValue(item, col.key), col.format)}
                             </td>
                           ))}
