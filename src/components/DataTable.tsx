@@ -5,7 +5,7 @@ import FilterPopup from './FilterPopup'
 import { getCellValue, formatValue } from '../utils/DataHelpers'
 import * as XLSX from 'xlsx'
 import {
-  Search, Loader2, Package,
+  Search, Loader2,
   ArrowUpDown, Filter, ChevronDown, Layers, ArrowUp, ArrowDown,
   Download, Database, RefreshCw, Eye, Plus,
   ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight,
@@ -685,7 +685,7 @@ const DataTable: React.FC<DataTableProps> = ({
       setEditingRow(null)
     }
   }
-
+  const modeIcon = '✏️'
   return (
     <div className="space-y-4">
       {showToolbar && (
@@ -982,11 +982,11 @@ const DataTable: React.FC<DataTableProps> = ({
           <div className="bg-white dark:bg-slate-800 rounded-3xl max-w-[95vw] shadow-2xl overflow-hidden animate-scale-up relative border border-white/20 dark:border-slate-700 w-fit" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4 mb-6">
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="p-2 rounded-xl shrink-0 bg-slate-100 text-slate-500 dark:bg-slate-700/30 dark:text-slate-400">
-                  <Package size={20} />
+                <div className='p-2 rounded-xl shrink-0'>
+                  <span className="text-2xl" aria-hidden="true">{modeIcon}</span>
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-xl font-semibold text-slate-900 dark:text-white truncate">{title ? `${title} Detayı` : 'Kayıt Detayı'}</h3>
+                  <h3 className="text-xl font-semibold text-slate-900 dark:text-white truncate mt-4">{title ? `${title} Detayı` : 'Kayıt Detayı'}</h3>
                   {detailKey && selectedRow && (
                     <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                       {getCellValue(selectedRow, detailKey)}
@@ -994,9 +994,9 @@ const DataTable: React.FC<DataTableProps> = ({
                   )}
                 </div>
               </div>
-              <button onClick={() => setIsDetailVisible(false)} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-300 shrink-0 cursor-pointer" aria-label="Kapat">
+              {/* <button onClick={() => setIsDetailVisible(false)} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-300 shrink-0 cursor-pointer" aria-label="Kapat">
                 <X size={18} />
-              </button>
+              </button> */}
             </div>
 
             <div className="p-0 overflow-hidden flex flex-col">
